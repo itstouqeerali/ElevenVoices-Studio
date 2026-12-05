@@ -1,0 +1,980 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="color-scheme" content="light"/>
+<link rel="icon" href="data:,"/>
+<title>ElevenVoices Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Nastaliq+Urdu:wght@400;600&display=swap" rel="stylesheet"/>
+<link rel="preconnect" href="https://huggingface.co" crossorigin/>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.24.2/+esm" crossorigin="anonymous"/>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/kitten-tts-js@0.1.2/+esm" crossorigin="anonymous"/>
+<style>
+button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2rem}
+:root{color-scheme:light;--bg:#F4F6F9;--card:rgba(255,255,255,.48);--box:rgba(255,255,255,.66);--ink:#111110;--ink-2:#5F5E5A;--ink-3:#8F8E8A;--line:rgba(17,17,16,.09);--line-strong:rgba(17,17,16,.16);--black:#111110;--error:#B3261E;--radius:20px;--nav-h:68px;--spring:cubic-bezier(.34,1.35,.4,1);--ease:cubic-bezier(.22,.9,.28,1);--glass:linear-gradient(150deg,rgba(255,255,255,.8),rgba(255,255,255,.5));--glass-shadow:0 10px 34px rgba(31,38,80,.08),inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 1px rgba(255,255,255,.35)}
+*{box-sizing:border-box;max-width:100%}
+html,body{width:100%;overflow-x:hidden}
+html{scroll-padding-top:120px;scroll-padding-bottom:calc(var(--nav-h) + 48px + env(safe-area-inset-bottom))}
+html,body{height:100%}
+body{margin:0;font-family:"Manrope",-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(900px 480px at 12% -10%,rgba(120,170,255,.16),transparent 60%),radial-gradient(820px 440px at 92% -4%,rgba(255,183,120,.12),transparent 60%),linear-gradient(165deg,#FAFBFC 0%,#EEF2F7 55%,#F7F3EC 100%);background-attachment:fixed;color:var(--ink);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+button{font:inherit;cursor:pointer}input,textarea,select{font:inherit;color:inherit}a{color:var(--ink)}
+:focus-visible{outline:2px solid var(--black);outline-offset:2px}
+.topbar{display:flex;align-items:center;gap:20px;background:rgba(255,255,255,.6);-webkit-backdrop-filter:blur(22px) saturate(1.8);backdrop-filter:blur(22px) saturate(1.8);border-bottom:1px solid rgba(255,255,255,.65);box-shadow:0 1px 0 rgba(17,17,16,.04),0 10px 24px rgba(31,38,80,.05);padding:28px 28px;height:104px;min-height:104px;max-height:104px;flex:none;position:sticky;top:0;z-index:30;flex-wrap:nowrap;overflow:hidden}
+.wordmark{display:flex;align-items:center;gap:12px;font-weight:800;font-size:20px;letter-spacing:-.02em;white-space:nowrap;min-width:0;flex:none;line-height:1}
+.wordmark .mark{width:48px;height:48px;border-radius:13px;flex:none;background:linear-gradient(160deg,#2A2A28,#0C0C0B);color:#fff;display:grid;place-items:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -6px 12px rgba(0,0,0,.35),0 4px 10px rgba(17,17,16,.18)}
+.wordmark .mark svg{width:24px;height:24px}
+.topbar .btn-primary{height:48px;min-height:48px;padding:0 22px;font-size:14.5px;flex:none;margin-left:auto}
+.topnav{display:flex;gap:2px;margin:0 auto;flex-wrap:nowrap;min-width:0;align-items:center}
+.topnav button{border:0;background:transparent;color:var(--ink-2);font-weight:600;font-size:14px;padding:8px 14px;border-radius:999px;min-height:40px;white-space:nowrap}
+.topnav button:hover{color:var(--ink);background:var(--card)}
+.topnav button.active{color:var(--ink);background:var(--card)}
+.topnav .count{font-size:11px;font-weight:800;background:var(--line);color:var(--ink-2);border-radius:99px;padding:1px 7px;margin-left:5px}
+.btn-primary{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(165deg,#2B2B29,#0D0D0C);color:#fff;border:1px solid rgba(0,0,0,.6);border-radius:999px;padding:9px 20px;font-weight:700;font-size:13.5px;min-height:40px;white-space:nowrap;text-decoration:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -8px 14px rgba(0,0,0,.3),0 8px 20px rgba(17,17,16,.18);transition:transform .3s var(--spring),box-shadow .3s var(--ease),opacity .2s}
+.btn-primary:hover{transform:translateY(-1px) scale(1.02)}.btn-primary:active{transform:scale(.97)}.btn-primary:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.btn-ghost{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);color:var(--ink);border:1px solid rgba(255,255,255,.7);border-radius:999px;padding:8px 18px;font-weight:700;font-size:13.5px;min-height:40px;text-decoration:none;white-space:nowrap;flex-wrap:wrap;box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 4px 14px rgba(31,38,80,.06);transition:transform .3s var(--spring),background .2s}
+.btn-ghost:hover{background:rgba(255,255,255,.78);transform:translateY(-1px)}.btn-ghost:active{transform:scale(.97)}
+.view{display:none;padding:28px 28px 72px;max-width:1180px;width:100%;margin:0 auto}
+.view.active{display:block;animation:viewIn .5s var(--ease)}
+@keyframes viewIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.eyebrow{font-size:11.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);margin:0 0 6px}
+.view-head{margin-bottom:20px}
+.view-head h2{margin:0 0 5px;font-size:24px;font-weight:800;letter-spacing:-.025em;line-height:1.15}
+.view-head p{margin:0;color:var(--ink-2);font-size:14px;max-width:64ch}
+.studio-grid{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:22px;align-items:start;grid-template-areas:"main rail"}
+.studio-main{grid-area:main;min-width:0}
+.view-head.slim{margin-bottom:14px}
+.view-head.slim h2{margin:0}
+.view-head.slim p{margin:4px 0 0}
+.card{background:var(--glass);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);border:1px solid rgba(255,255,255,.72);border-radius:var(--radius);box-shadow:var(--glass-shadow);scroll-margin-bottom:calc(var(--nav-h) + 56px + env(safe-area-inset-bottom))}
+.card-pad{padding:18px}
+.card h3{margin:0 0 12px;font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-2)}
+.editor-card{background:var(--glass);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);border:1px solid rgba(255,255,255,.72);border-radius:22px;overflow:hidden;box-shadow:var(--glass-shadow)}
+.editor-toolbar{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid rgba(17,17,16,.07);flex-wrap:wrap;background:rgba(255,255,255,.28)}
+.tool-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(255,255,255,.7);background:rgba(255,255,255,.55);border-radius:999px;padding:7px 14px;font-size:13px;font-weight:700;color:var(--ink);min-height:38px;box-shadow:inset 0 1px 0 rgba(255,255,255,.9);transition:transform .3s var(--spring),background .2s}
+.tool-btn:hover{background:rgba(255,255,255,.82);transform:translateY(-1px)}.tool-btn:active{transform:scale(.97)}.tool-btn svg{width:14px;height:14px}
+.editor-toolbar .spacer{flex:1}
+.editor-label{font-size:14.5px;font-weight:800;color:var(--ink-2);letter-spacing:-.01em}
+.clear-link{border:0;background:transparent;color:var(--ink-2);font-size:12.5px;font-weight:700;text-decoration:underline;text-underline-offset:3px;padding:4px 2px;min-height:0;cursor:pointer}
+.clear-link:hover{color:var(--ink)}
+.p-spin{display:inline-block;width:13px;height:13px;flex:none;border-radius:50%;border:2px solid rgba(17,17,16,.18);border-top-color:var(--ink);animation:spin .7s linear infinite}
+.p-spin[hidden]{display:none}
+.player-status{display:flex;align-items:center;gap:7px}
+@media (prefers-reduced-motion:reduce){.p-spin{animation:none}}
+.lang-detect{font-size:12.5px;font-weight:700;color:var(--ink-3)}
+textarea#ttsText{border:0;resize:vertical;min-height:230px;width:100%;padding:20px;font-size:17px;line-height:1.65;background:rgba(255,255,255,.34)}
+textarea#ttsText:focus{outline:none}
+textarea#ttsText.urdu{font-family:"Noto Nastaliq Urdu",serif;direction:rtl;text-align:right;line-height:2.1;font-size:19px}
+.editor-foot{display:flex;align-items:center;gap:14px;padding:14px 16px;border-top:1px solid rgba(17,17,16,.07);flex-wrap:wrap;background:rgba(255,255,255,.28)}
+.char-count{font-size:13px;color:var(--ink-3);font-weight:600}.char-count b{color:var(--ink);font-weight:800}
+.limit-notice{display:none;align-items:flex-start;gap:9px;margin:0;padding:12px 16px;background:#FDECEA;border-top:1px solid #EFD3CC;color:#7A1F1A;font-size:14px;font-weight:700;line-height:1.45}
+.limit-notice.show{display:flex}
+.limit-notice svg{width:17px;height:17px;flex:none;margin-top:1px;color:var(--error)}
+.cost-note{font-size:12.5px;color:var(--ink-2);font-weight:700}
+.generate-btn{margin-left:auto;display:inline-flex;align-items:center;gap:9px;background:linear-gradient(165deg,#2B2B29,#0D0D0C);color:#fff;border:1px solid rgba(0,0,0,.55);border-radius:999px;padding:13px 28px;font-weight:800;font-size:15px;min-height:50px;justify-content:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -8px 14px rgba(0,0,0,.3),0 10px 24px rgba(17,17,16,.2);transition:transform .3s var(--spring),opacity .2s}
+.generate-btn:hover{transform:translateY(-1px) scale(1.015)}.generate-btn:active{transform:scale(.97)}.generate-btn:disabled{opacity:.4;cursor:not-allowed;transform:none}.generate-btn svg{width:16px;height:16px}
+.generate-btn .spin{width:16px;height:16px;flex:none;border-radius:50%;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.generate-btn.busy{opacity:.88;cursor:progress}
+@media (prefers-reduced-motion:reduce){.generate-btn .spin{animation:none}}
+.player{margin-top:18px;display:none;background:var(--glass);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);border:1px solid rgba(255,255,255,.72);border-radius:22px;box-shadow:var(--glass-shadow)}
+.player.show{display:block;animation:viewIn .45s var(--ease)}
+.player-inner{padding:16px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.play-btn{width:48px;height:48px;border-radius:50%;flex:none;background:linear-gradient(165deg,#2B2B29,#0D0D0C);color:#fff;border:0;display:grid;place-items:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 8px 18px rgba(17,17,16,.22);transition:transform .3s var(--spring)}
+.play-btn:hover{transform:scale(1.06)}.play-btn:active{transform:scale(.94)}
+.play-btn svg{width:19px;height:19px}
+.wave{flex:1;display:flex;align-items:center;gap:2.5px;height:40px;min-width:0;overflow:hidden}
+.wave i{flex:1;min-width:2px;border-radius:2px;background:rgba(17,17,16,.14);height:30%;transform-origin:center;transition:background .25s}
+.wave i.played{background:var(--black)}
+.wave.playing i{animation:eq .9s ease-in-out infinite alternate}
+.wave.playing i:nth-child(3n){animation-delay:.18s}.wave.playing i:nth-child(4n){animation-delay:.32s}.wave.playing i:nth-child(5n){animation-delay:.1s}
+@keyframes eq{from{transform:scaleY(.5)}to{transform:scaleY(1.12)}}
+.player-meta{min-width:0;flex:1}
+.player-voice{font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.player-status{font-size:12.5px;color:var(--ink-3);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.player-actions{display:flex;gap:8px;flex:none;flex-wrap:wrap}
+.progress-line{height:7px;border-radius:99px;background:rgba(17,17,16,.1);overflow:hidden;display:none;margin:0 20px 8px;box-shadow:inset 0 1px 2px rgba(17,17,16,.08)}
+.progress-line.show{display:block}
+.progress-line i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#111110,#3A3A37);border-radius:99px;transition:width .35s var(--ease);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.progress-line i.indet{width:38%;animation:indet 1.15s ease-in-out infinite alternate}
+@keyframes indet{from{margin-left:0}to{margin-left:62%}}
+.progress-meta{display:none;margin:0 20px 14px;font-size:12.5px;font-weight:700;color:var(--ink-2);justify-content:space-between;gap:12px;flex-wrap:wrap}
+.progress-meta.show{display:flex}
+.progress-meta .pct{font-variant-numeric:tabular-nums;color:var(--ink);font-weight:800}
+.backend-note{display:none;margin:0 20px 14px;font-size:12px;line-height:1.5;color:var(--ink-2);background:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.65);border-radius:14px;padding:9px 12px}
+.backend-note.show{display:block}
+.tag.gpu-tag{background:#FFF4E0;border-color:#E8D9B0;color:#6B4E00}
+.rail{display:flex;flex-direction:column;gap:20px;min-width:0;grid-area:rail}
+.selected-voice{display:flex;gap:12px;align-items:center;min-width:0}
+.selected-voice .vname{font-weight:800;font-size:15.5px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.selected-voice .vdesc{font-size:12.5px;color:var(--ink-2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.selected-voice .vmeta{font-size:12px;color:var(--ink-3);font-weight:700;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.change-btn{margin-top:14px;width:100%;justify-content:center}
+.seg{display:flex;background:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.7);border-radius:999px;padding:3px;gap:3px;flex-wrap:wrap;box-shadow:inset 0 1px 0 rgba(255,255,255,.9)}
+.seg button{flex:1;border:0;background:transparent;border-radius:999px;padding:8px 4px;font-size:12.5px;font-weight:700;color:var(--ink-2);min-height:38px;transition:transform .3s var(--spring)}
+.seg button.on{background:var(--black);color:#fff}
+.settings-note{font-size:12px;color:var(--ink-3);line-height:1.55;margin:10px 0 0}
+.settings-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.settings-head h3{margin:0}
+.set-reset{border:0;background:transparent;font-size:12px;font-weight:800;color:var(--ink-2);padding:2px 4px;min-height:0}
+.set-reset:hover{color:var(--ink)}
+.set-row{margin:0 0 10px}
+.set-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.set-name{font-size:13.5px;font-weight:700}
+.set-val{font-size:12.5px;font-weight:800;color:var(--ink-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type="range"].set-slider{-webkit-appearance:none;appearance:none;width:100%;height:28px;min-height:28px;background:transparent;padding:0;margin:0;display:block;cursor:pointer;scroll-margin-top:70px;scroll-margin-bottom:calc(var(--nav-h) + 64px + env(safe-area-inset-bottom))}
+input[type="range"].set-slider::-webkit-slider-runnable-track{height:4px;border-radius:99px;background:var(--line-strong)}
+input[type="range"].set-slider::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:18px;height:18px;border-radius:50%;background:var(--black);border:2.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.28);margin-top:-7px}
+input[type="range"].set-slider::-moz-range-track{height:4px;border-radius:99px;background:var(--line-strong)}
+input[type="range"].set-slider::-moz-range-thumb{width:15px;height:15px;border-radius:50%;background:var(--black);border:2.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.28)}
+.voice-face{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:800;font-size:14px;color:#fff}
+.g1{background:#E4572E}.g2{background:#2E6FDB}.g3{background:#D6457A}.g4{background:#1F9D74}.g5{background:#D98E04}.g6{background:#3E7CB1}.g7{background:#7A5AC8}.g8{background:#2A9D8F}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+.chip{border:1px solid rgba(255,255,255,.7);background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(12px) saturate(1.5);backdrop-filter:blur(12px) saturate(1.5);color:var(--ink-2);border-radius:999px;padding:8px 16px;font-weight:700;font-size:13.5px;min-height:38px;box-shadow:inset 0 1px 0 rgba(255,255,255,.9);transition:transform .3s var(--spring),background .2s}
+.chip:hover{background:rgba(255,255,255,.82);transform:translateY(-1px)}.chip:active{transform:scale(.97)}.chip.on{background:var(--black);color:#fff;border-color:var(--black)}
+.search-box{margin-left:auto;position:relative;flex:1;min-width:180px;max-width:320px}
+.search-box input{border:1px solid rgba(255,255,255,.7);background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(12px) saturate(1.5);backdrop-filter:blur(12px) saturate(1.5);border-radius:999px;padding:9px 16px 9px 38px;font-size:14px;width:100%;min-height:40px;box-shadow:inset 0 1px 0 rgba(255,255,255,.9)}
+.search-box svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--ink-3)}
+/* Voice cards — one fixed size everywhere: equal width per row, equal height,
+   nothing wraps and grows a card. Long text is cut with an ellipsis instead. */
+.voice-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(258px,1fr));gap:12px;align-items:stretch}
+.voice-row{background:var(--glass);-webkit-backdrop-filter:blur(16px) saturate(1.55);backdrop-filter:blur(16px) saturate(1.55);border:1px solid rgba(255,255,255,.72);border-radius:20px;padding:14px;display:grid;grid-template-columns:40px minmax(0,1fr);grid-template-rows:auto 1fr auto;column-gap:11px;row-gap:10px;height:176px;min-width:0;box-shadow:0 8px 26px rgba(31,38,80,.06),inset 0 1px 0 rgba(255,255,255,.92);transition:transform .35s var(--spring),box-shadow .35s var(--ease),border-color .25s}
+.voice-row:hover{transform:translateY(-3px) scale(1.008);box-shadow:0 16px 36px rgba(31,38,80,.11),inset 0 1px 0 rgba(255,255,255,.95)}
+.voice-row.selected{border-color:rgba(17,17,16,.55);box-shadow:0 0 0 1.5px var(--ink) inset,0 10px 28px rgba(31,38,80,.08),inset 0 1px 0 rgba(255,255,255,.92)}
+.voice-row .voice-face{grid-column:1;grid-row:1}
+.vr-main{grid-column:2;grid-row:1;min-width:0;overflow:hidden}
+.vr-name{font-weight:800;font-size:14.5px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vr-desc{font-size:12.5px;color:var(--ink-2);line-height:1.45;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.vr-tags{display:flex;gap:5px;flex-wrap:nowrap;overflow:hidden;white-space:nowrap;align-items:center;min-width:0;margin-top:6px}
+.tag{font-size:11px;font-weight:700;padding:2.5px 8px;border-radius:99px;background:rgba(255,255,255,.55);color:var(--ink-2);border:1px solid rgba(255,255,255,.65);white-space:nowrap;flex:none;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.vr-actions{grid-column:1/-1;grid-row:3;display:flex;gap:8px;align-items:center;margin-top:auto}
+.preview-btn{width:38px;height:38px;min-height:38px;border-radius:50%;flex:none;border:1px solid rgba(255,255,255,.7);background:rgba(255,255,255,.6);color:var(--ink);display:grid;place-items:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 3px 10px rgba(31,38,80,.07);transition:transform .3s var(--spring),background .2s}
+.preview-btn svg{width:13px;height:13px}.preview-btn:hover{background:rgba(255,255,255,.9);transform:scale(1.08)}.preview-btn:active{transform:scale(.94)}
+.voice-row.selected .preview-btn{background:var(--black);border-color:var(--black);color:#fff}
+.preview-btn.busy{opacity:.5;pointer-events:none}
+.vr-state{font-size:11.5px;font-weight:800;color:var(--ink-3);white-space:nowrap;letter-spacing:.01em}
+.vr-state.ready{color:#177245}
+.use-btn{border:1px solid rgba(255,255,255,.7);border-radius:999px;padding:7px 15px;font-weight:700;font-size:13px;background:rgba(255,255,255,.6);color:var(--ink);min-height:38px;white-space:nowrap;margin-left:auto;box-shadow:inset 0 1px 0 rgba(255,255,255,.95);transition:transform .3s var(--spring),background .2s}
+.use-btn:hover{background:rgba(255,255,255,.9);transform:translateY(-1px)}.use-btn:active{transform:scale(.97)}
+.voice-row.selected .use-btn{background:var(--black);border-color:var(--black);color:#fff}
+.empty-note{padding:40px 20px;text-align:center;color:var(--ink-3);font-weight:600;border:1px dashed var(--line-strong);border-radius:20px;background:rgba(255,255,255,.5);-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5)}
+.history-list{display:flex;flex-direction:column;gap:10px}
+.history-item{background:var(--glass);-webkit-backdrop-filter:blur(16px) saturate(1.55);backdrop-filter:blur(16px) saturate(1.55);border:1px solid rgba(255,255,255,.72);border-radius:20px;padding:14px 16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;box-shadow:0 8px 26px rgba(31,38,80,.06),inset 0 1px 0 rgba(255,255,255,.92);transition:transform .35s var(--spring)}
+.history-item:hover{transform:translateY(-2px)}
+.history-item .htext{flex:1;min-width:0}
+.history-item .htext p{margin:0;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.history-item .hmeta{font-size:12px;color:var(--ink-3);font-weight:600;margin-top:2px}
+.replay-btn{width:42px;height:42px;border-radius:50%;border:0;background:linear-gradient(165deg,#2B2B29,#0D0D0C);color:#fff;display:grid;place-items:center;flex:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 6px 14px rgba(17,17,16,.18);transition:transform .3s var(--spring)}
+.replay-btn:hover{transform:scale(1.07)}.replay-btn:active{transform:scale(.94)}
+.replay-btn svg{width:14px;height:14px}
+.dl-btn{display:inline-flex;align-items:center;border:1px solid rgba(255,255,255,.7);background:rgba(255,255,255,.6);color:var(--ink);border-radius:999px;padding:8px 14px;font-weight:700;font-size:12.5px;min-height:40px;text-decoration:none;flex:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.95);transition:transform .3s var(--spring),background .2s}
+.dl-btn:hover{background:rgba(255,255,255,.9);transform:translateY(-1px)}
+.about-small{font-size:12px;color:var(--ink-3);line-height:1.7;max-width:80ch}
+.about-small a{color:var(--ink-2)}
+.site-foot{border-top:1px solid var(--line);padding:22px 28px 90px;max-width:1160px;margin:0 auto;width:100%}
+.site-foot nav{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:10px}
+.site-foot nav button{border:0;background:transparent;font-weight:700;font-size:13px;color:var(--ink-2);padding:4px 0}
+.notify-stack{position:fixed;right:24px;bottom:24px;z-index:80;display:flex;flex-direction:column;gap:10px;width:min(370px,calc(100vw - 32px))}
+.notify{display:flex;gap:12px;align-items:flex-start;background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(20px) saturate(1.7);backdrop-filter:blur(20px) saturate(1.7);border:1px solid rgba(255,255,255,.75);border-radius:18px;box-shadow:0 18px 44px rgba(31,38,80,.16),inset 0 1px 0 rgba(255,255,255,.95);padding:14px 16px;animation:notify-in .4s var(--spring)}
+@keyframes notify-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.notify.hide{opacity:0;transform:translateY(6px);transition:opacity .25s ease,transform .25s ease}
+.notify .n-ico{width:32px;height:32px;border-radius:50%;flex:none;display:grid;place-items:center}
+.notify .n-ico svg{width:16px;height:16px}
+.notify.ok .n-ico{background:var(--black);color:#fff}
+.notify.err .n-ico{background:#FDECEA;color:var(--error)}
+.notify.info .n-ico{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.notify .n-main{flex:1;min-width:0}
+.notify .n-title{font-weight:800;font-size:14px;line-height:1.3;overflow-wrap:break-word}
+.notify .n-msg{font-size:13px;color:var(--ink-2);line-height:1.45;margin-top:2px;overflow-wrap:break-word}
+.notify .n-x{border:0;background:transparent;color:var(--ink-3);width:28px;height:28px;border-radius:8px;display:grid;place-items:center;flex:none;padding:0;min-height:28px}
+.notify .n-x svg{width:13px;height:13px}
+@media (prefers-reduced-motion:reduce){.notify{animation:none}.view.active,.player.show{animation:none}.wave.playing i{animation:none}.progress-line i.indet{animation:none}.voice-row:hover,.history-item:hover,.btn-primary:hover,.btn-ghost:hover,.use-btn:hover,.chip:hover{transform:none}}
+.mobile-nav{display:none}
+.alert-card{display:none;margin:0 20px 16px;background:#FFF9F7;border:1px solid #EFD3CC;border-radius:14px;padding:14px 16px}
+.alert-card.show{display:block}
+.alert-head{display:flex;align-items:center;gap:9px;font-weight:800;font-size:14px}
+.alert-head .a-ico{width:26px;height:26px;border-radius:50%;background:#FDECEA;color:var(--error);display:grid;place-items:center;flex:none}
+.alert-head .a-ico svg{width:13px;height:13px}
+.alert-msg{margin:8px 0 0;font-size:13px;color:var(--ink-2);line-height:1.5;overflow-wrap:break-word}
+.alert-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+@media (min-width:900px){.studio-grid{grid-template-columns:minmax(0,1fr) 330px}}
+@media (max-width:1100px){.topbar{padding-left:20px;padding-right:20px}.wordmark{font-size:18.5px}}
+@media (max-width:860px){.topnav{display:none}}
+@media (max-width:899px){.studio-grid{grid-template-columns:1fr;grid-template-areas:"main" "rail"}}
+@media (max-width:640px){
+/* App-shell on phones: the page is a column — header, a scrolling content
+   area, then the bottom nav in normal flow. The nav is NOT an overlay, so no
+   control can ever sit underneath it at any scroll position. */
+body{display:flex;flex-direction:column;height:100vh;height:100dvh}
+main{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.site-foot{display:none}
+.studio-grid{grid-template-columns:1fr;grid-template-areas:"main" "rail";gap:14px}
+.rail{gap:14px}
+.topnav{display:none}
+html{scroll-padding-top:62px}
+.topbar{padding:8px 14px;gap:10px;height:54px;min-height:54px;max-height:54px;flex:none;flex-wrap:nowrap;align-items:center;overflow:hidden}
+.wordmark{font-size:15.5px;gap:8px;letter-spacing:-.02em}
+.wordmark .mark{width:30px;height:30px;border-radius:9px}
+.wordmark .mark svg{width:15px;height:15px}
+.topbar .btn-primary{height:32px;min-height:32px;max-height:32px;padding:0 13px;font-size:12.5px;line-height:1;margin-left:auto}
+.card,.history-item,.editor-card,.player{-webkit-backdrop-filter:blur(12px) saturate(1.45);backdrop-filter:blur(12px) saturate(1.45)}
+/* Voice cards get NO backdrop blur on phones: 79 blurred cards are what made
+   the library paint blank / freeze on iPhone Safari. A near-solid fill keeps
+   the same glass look and paints instantly, so every card stays tappable. */
+.voice-row{-webkit-backdrop-filter:none;backdrop-filter:none;background:linear-gradient(150deg,rgba(255,255,255,.94),rgba(255,255,255,.84))}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.view{padding:18px 14px 36px}
+.view-head h2{font-size:22px}
+.search-box{margin-left:0;width:100%;max-width:100%;flex-basis:100%}
+.generate-btn{margin-left:0;width:100%}
+.editor-foot{gap:10px}
+.voice-list{grid-template-columns:minmax(0,1fr);gap:10px}
+.voice-row{height:176px;padding:14px}
+.notify-stack{left:12px;right:12px;bottom:calc(80px + env(safe-area-inset-bottom));width:auto}
+.player-inner{flex-wrap:wrap;padding:14px}
+.wave{order:3;flex-basis:100%}
+.player-actions{margin-left:auto}
+.history-item{flex-wrap:wrap}
+.site-foot{padding:20px 14px calc(var(--nav-h) + 48px + env(safe-area-inset-bottom))}
+.mobile-nav{display:flex;position:relative;flex:none;z-index:50;background:rgba(255,255,255,.68);-webkit-backdrop-filter:blur(20px) saturate(1.7);backdrop-filter:blur(20px) saturate(1.7);border-top:1px solid rgba(255,255,255,.65);box-shadow:0 -10px 28px rgba(31,38,80,.06);padding:6px 10px calc(6px + env(safe-area-inset-bottom))}
+.mobile-nav button{flex:1;border:0;background:transparent;color:var(--ink-3);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:700;padding:7px 4px;border-radius:12px;min-height:52px}
+.mobile-nav button svg{width:20px;height:20px}
+.mobile-nav button.active{color:var(--ink);background:var(--card)}
+textarea#ttsText{min-height:116px;font-size:16px;padding:14px 16px}
+.view{padding-top:14px}
+.view-head.slim{margin-bottom:10px}
+.editor-toolbar{padding:10px 12px}
+.editor-foot{padding:12px}
+.card-pad{padding:16px}
+.rail{gap:12px}
+.studio-grid{gap:12px}
+.change-btn{margin-top:10px}
+.set-row{margin:0 0 8px}
+.filters{gap:6px}
+.chip{padding:7px 12px;font-size:12.5px}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+<div class="wordmark"><span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="5" width="3.2" height="14" rx="1.6"/><rect x="10.4" y="3" width="3.2" height="18" rx="1.6"/><rect x="16.8" y="7" width="3.2" height="10" rx="1.6"/></svg></span>ElevenVoices Studio</div>
+<nav class="topnav" aria-label="Main">
+<button data-nav="studio" class="active">Studio</button>
+<button data-nav="library">Voice Library<span class="count" id="navVoiceCount">0</span></button>
+<button data-nav="history">History<span class="count" id="navHistCount">0</span></button>
+<button data-nav="about">About</button>
+</nav>
+<button class="btn-primary" id="freeBtn">100% Free</button>
+</header>
+<main>
+<section class="view active" id="view-studio">
+<div class="view-head slim">
+<h2>Text to Speech</h2>
+</div>
+<div class="studio-grid">
+<div class="studio-main">
+<div class="editor-card">
+<div class="editor-toolbar">
+<span class="editor-label">Write your script...</span>
+<span class="spacer"></span>
+<span class="lang-detect" id="langDetect">Language: English</span>
+</div>
+<textarea id="ttsText" placeholder="Type or paste the text you want to turn into speech…">Welcome to ElevenVoices Studio. Every voice here is completely free for commercial use. Type anything — in English, Hindi or Urdu — pick a voice, and press Generate.</textarea>
+<div class="limit-notice" id="limitNotice" role="alert"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 8v5M12 16.6v.4"/><path d="M10.3 3.9 2.6 17a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg><span>10,000 character limit reached — please generate the rest as a second part.</span></div>
+<div class="editor-foot">
+<span class="char-count"><b id="charNow">0</b> / 10,000 characters</span>
+<button class="clear-link" id="clearBtn" type="button">Clear</button>
+<span class="cost-note">Cost: 0 credits — free</span>
+<button class="generate-btn" id="generateBtn">Generate speech <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></button>
+</div>
+</div>
+<div class="player" id="player">
+<div class="player-inner">
+<button class="play-btn" id="playPauseBtn" aria-label="Play or pause"><svg id="playIcon" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.8v14.4L19 12z"/></svg><svg id="pauseIcon" viewBox="0 0 24 24" fill="currentColor" style="display:none"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
+<div class="player-meta"><div class="player-voice" id="playerVoice">—</div><div class="player-status"><span class="p-spin" id="playerSpin" hidden aria-hidden="true"></span><span id="playerStatus">Ready</span></div></div>
+<div class="wave" id="wave" aria-hidden="true"></div>
+<div class="player-actions"><a class="dl-btn" id="downloadBtn" href="#" download="elevenvoices.wav" style="display:none">Download WAV</a><button class="btn-ghost" id="stopBtn">Stop</button></div>
+</div>
+<div class="progress-line" id="loadProgress"><i></i></div>
+<div class="progress-meta" id="progressMeta"><span id="progressStage">Preparing voice</span><span class="pct" id="progressPct">0%</span></div>
+<div class="backend-note" id="backendNote" role="status"></div>
+<div class="alert-card" id="retryRow"><div class="alert-head"><span class="a-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 6v7M12 16.8v.4"/></svg></span><span id="alertTitle">Something went wrong</span></div><p class="alert-msg" id="alertMsg"></p><div class="alert-actions"><button class="btn-primary" id="retryBtn" style="min-height:40px;padding:9px 20px">Retry</button><button class="btn-ghost" id="fallbackBtn">Use a voice that works on this device</button></div></div>
+</div>
+</div>
+<div class="rail">
+<div class="card card-pad">
+<h3>Voice</h3>
+<div class="selected-voice"><div class="voice-face g1" id="selFace">?</div><div style="min-width:0"><div class="vname" id="selName">No voice selected</div><div class="vdesc" id="selDesc">Pick a voice to start generating.</div><div class="vmeta" id="selMeta"></div></div></div>
+<button class="btn-ghost change-btn" id="changeVoiceBtn">Browse all voices</button>
+</div>
+<div class="card card-pad">
+<div class="settings-head"><h3>Voice settings</h3><button class="set-reset" id="settingsReset" type="button">Reset</button></div>
+<div class="set-row"><div class="set-head"><label class="set-name" for="setSpeed">Speed</label><span class="set-val" id="setSpeedVal">1.00×</span></div><input type="range" class="set-slider" id="setSpeed" min="0.5" max="2" step="0.05" value="1" aria-label="Speed"/></div>
+<div class="set-row"><div class="set-head"><label class="set-name" for="setStability">Stability</label><span class="set-val" id="setStabilityVal">50%</span></div><input type="range" class="set-slider" id="setStability" min="0" max="100" step="1" value="50" aria-label="Stability"/></div>
+<div class="set-row"><div class="set-head"><label class="set-name" for="setSimilarity">Similarity</label><span class="set-val" id="setSimilarityVal">75%</span></div><input type="range" class="set-slider" id="setSimilarity" min="0" max="100" step="1" value="75" aria-label="Similarity"/></div>
+<div class="set-row"><div class="set-head"><label class="set-name" for="setStyle">Style exaggeration</label><span class="set-val" id="setStyleVal">0%</span></div><input type="range" class="set-slider" id="setStyle" min="0" max="100" step="1" value="0" aria-label="Style exaggeration"/></div>
+<p class="settings-note">Speed drives the voice itself. Stability, similarity and style shape the prosody and clarity of the audio it generates.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="view" id="view-library">
+<div class="view-head slim"><h2>Voice Library</h2><p>Every voice is free for commercial use.</p></div>
+<div class="filters" id="langFilters">
+<button class="chip on" data-lang="all">All languages</button>
+<button class="chip" data-lang="en">English</button>
+<button class="chip" data-lang="hi">हिन्दी · Hindi</button>
+<button class="chip" data-lang="ur">اردو · Urdu</button>
+<button class="chip" data-lang="other">Other languages</button>
+<button class="chip on" data-gender="all">All voices</button>
+<button class="chip" data-gender="female">Female</button>
+<button class="chip" data-gender="male">Male</button>
+<div class="search-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" id="voiceSearch" placeholder="Search voices…" aria-label="Search voices"/></div>
+</div>
+<div class="voice-list" id="voiceList"></div>
+<div class="empty-note" id="noVoices" style="display:none">No voices match that search. Try a different name or filter.</div>
+</section>
+
+<section class="view" id="view-history">
+<div class="view-head slim"><h2>History</h2></div>
+<div class="history-list" id="historyList"></div>
+<div class="empty-note" id="noHistory">Nothing generated yet.</div>
+</section>
+
+<section class="view" id="view-about">
+<div class="view-head slim"><h2>About</h2><p>Free text to speech that runs in your browser.</p></div>
+<div class="card card-pad">
+<p class="about-small">
+Attributions &amp; licences (small print): This page generates speech in-browser using open, commercially-usable voice technology.
+Kokoro-82M (onnx-community/Kokoro-82M-v1.0-ONNX, via kokoro-js) — Apache License 2.0 — the 28 English (US &amp; UK) voices its browser runtime supports; Hindi and Urdu are covered by the Piper voices below.
+KittenTTS Nano, Micro and Mini (via kitten-tts-js) — Apache License 2.0 — 8 voices each.
+Piper voices (MIT) loaded directly from rhasspy/piper-voices — ur_PK-fasih-medium, ur_PK-aegis_female-medium, hi_IN-pratham-medium, hi_IN-priyamvada-medium, hi_IN-rohan-medium, en_GB-alan-medium, en_GB-alba-medium, en_US-ljspeech-medium (public-domain source), plus 19 more verified en_US/en_GB Piper voices (amy, lessac, kristin, hfc_female, kathleen, ryan, joe, bryce, john, norman, sam, arctic, hfc_male, danny, cori, jenny_dioco, aru, northern_english_male, vctk) — 79 catalogue voices in total — running on ONNX Runtime Web with the eSpeak-NG phonemizer (@diffusionstudio/piper-wasm), with a built-in phoneme-map fallback so Hindi and Urdu voices still speak if the phonemizer stalls.
+Only voices with a verified in-browser runtime are listed, so every voice shown can generate audio. Research-only and non-commercial (CC-BY-NC) voices are not offered. Audio you generate with the Apache-2.0 / MIT voices above may be used commercially, including monetised videos, subject to each licence's terms. Voice files are fetched from their public Hugging Face / CDN sources on first use and cached by your browser.
+</p>
+</div>
+</section>
+</main>
+
+<footer class="site-foot">
+<nav><button data-nav="studio">Text to Speech</button><button data-nav="library">Voice Library</button><button data-nav="history">History</button><button data-nav="about">About &amp; licences</button></nav>
+<p class="about-small">ElevenVoices Studio — free voices for creators. See About for licence attributions.</p>
+</footer>
+
+<nav class="mobile-nav">
+<button data-nav="studio" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M5.6 5.6l2.2 2.2M16.2 16.2l2.2 2.2M3 12h3M18 12h3"/></svg>Studio</button>
+<button data-nav="library"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 4v5"/></svg>Voices</button>
+<button data-nav="history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5M12 7v5l3.5 2"/></svg>History</button>
+<button data-nav="about"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>About</button>
+</nav>
+
+<audio id="audioEl" preload="auto" style="display:none"></audio>
+<div class="notify-stack" id="notifyStack" aria-live="polite"></div>
+
+<script>
+var SAMPLES={en:"Hello, and welcome to ElevenVoices Studio. I can read your lectures, stories and scripts out loud — completely free, and free to earn from.",hi:"नमस्ते, ElevenVoices Studio में आपका स्वागत है। मैं आपके लेक्चर, कहानियाँ और स्क्रिप्ट बिल्कुल मुफ्त पढ़कर सुना सकती हूँ।",ur:"السلام علیکم، ElevenVoices Studio میں خوش آمدید۔ میں آپ کے لیکچر، کہانیاں اور اسکرپٹ بالکل مفت پڑھ کر سنا سکتی ہوں۔"};
+var SAMPLES_M={en:SAMPLES.en,hi:"नमस्ते, ElevenVoices Studio में आपका स्वागत है। मैं आपके लेक्चर, कहानियाँ और स्क्रिप्ट बिल्कुल मुफ्त पढ़कर सुना सकता हूँ।",ur:"السلام علیکم، ElevenVoices Studio میں خوش آمدید۔ میں آپ کے لیکچر، کہانیاں اور اسکرپٹ بالکل مفت پڑھ کر سنا سکتا ہوں۔"};
+var SAMPLES_X={es:"Hola, bienvenido a ElevenVoices Studio. Puedo leer tus lecciones, historias y guiones en voz alta, completamente gratis.",fr:"Bonjour, bienvenue sur ElevenVoices Studio. Je peux lire vos cours, vos histoires et vos scripts à voix haute, entièrement gratuitement.",it:"Ciao, benvenuto su ElevenVoices Studio. Posso leggere le tue lezioni, le tue storie e i tuoi copioni ad alta voce, completamente gratis.",pt:"Olá, bem-vindo ao ElevenVoices Studio. Posso ler suas aulas, histórias e roteiros em voz alta, totalmente grátis.",ja:"こんにちは、ElevenVoices Studioへようこそ。レッスンや物語、台本を無料で読み上げます。",zh:"你好，欢迎来到 ElevenVoices Studio。我可以免费为您朗读课程、故事和脚本。"};
+function sampleFor(v){if(SAMPLES_X[v.lang])return SAMPLES_X[v.lang];var lang=v.lang==="ur"?"ur":(v.lang==="hi"?"hi":"en");return v.gender==="male"?SAMPLES_M[lang]:SAMPLES[lang];}
+var IS_IOS=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+var IS_MOBILE=IS_IOS||/Android/i.test(navigator.userAgent)||window.innerWidth<640;
+var FORCE_WASM=IS_IOS||IS_MOBILE; /* iOS Safari: NEVER WebGPU — it freezes/reloads. WASM single-threaded only. */
+var HAS_GPU=null; var GPU_CHECKED=false;
+async function detectGPU(){ if(GPU_CHECKED) return HAS_GPU; GPU_CHECKED=true; if(FORCE_WASM){HAS_GPU=false; return false;} if(!navigator.gpu){HAS_GPU=false; return false;} try{ var ad=await navigator.gpu.requestAdapter(); HAS_GPU=!!ad; }catch(e){HAS_GPU=false;} return HAS_GPU; }
+function showBackendNote(msg){ var el=document.getElementById("backendNote"); if(!el) return; if(!msg){el.classList.remove("show"); el.textContent=""; return;} el.textContent=msg; el.classList.add("show"); }
+/* ---- Persistent model cache (Cache API, IndexedDB fallback) ----
+   Voice model files are stored on the device the first time they are
+   fetched and served from that store on every later visit — a voice is
+   only ever downloaded ONCE per device. The fetch wrapper below is
+   installed before any engine library is imported, so every model file
+   those libraries request (Hugging Face model/config files, ONNX
+   Runtime and Piper WASM) goes through this cache first. Cache hits are
+   counted on window.__evCacheStats so a second load can be verified to
+   have made no network download. */
+var MODEL_CACHE="elevenvoices-models-v2";
+var EV_CACHE_STATS={hits:0,misses:0,stores:0}; window.__evCacheStats=EV_CACHE_STATS;
+var _idbP=null;
+function idbOpen(){ if(_idbP) return _idbP; _idbP=new Promise(function(res,rej){ if(!window.indexedDB){ rej(new Error("IndexedDB unavailable")); return; } var rq=indexedDB.open("elevenvoices-cache",1); rq.onupgradeneeded=function(){ try{ rq.result.createObjectStore("files"); }catch(e){} }; rq.onsuccess=function(){ res(rq.result); }; rq.onerror=function(){ rej(rq.error); }; }); return _idbP; }
+async function idbGetBuf(url){ try{ var db=await idbOpen(); var blob=await new Promise(function(res){ var rq=db.transaction("files").objectStore("files").get(url); rq.onsuccess=function(){ res(rq.result||null); }; rq.onerror=function(){ res(null); }; }); return blob?await blob.arrayBuffer():null; }catch(e){ return null; } }
+async function idbPutBuf(url,buf){ try{ var db=await idbOpen(); await new Promise(function(res){ var rq=db.transaction("files","readwrite").objectStore("files").put(new Blob([buf]),url); rq.onsuccess=function(){ res(); }; rq.onerror=function(){ res(); }; }); }catch(e){} }
+function modelContentType(url){ if(/\.json($|\?)/i.test(url)) return "application/json"; if(/\.wasm($|\?)/i.test(url)) return "application/wasm"; return "application/octet-stream"; }
+async function modelCacheGet(url){ try{ if(window.caches){ var c=await caches.open(MODEL_CACHE); var hit=await c.match(url); if(hit){ var b=await hit.arrayBuffer(); if(b&&b.byteLength) return b; } } }catch(e){} return idbGetBuf(url); }
+async function modelCachePut(url,buf){ if(!buf||!buf.byteLength) return; var done=false; try{ if(window.caches){ var c=await caches.open(MODEL_CACHE); await c.put(url,new Response(buf.slice(0),{headers:{"Content-Type":modelContentType(url)}})); done=true; } }catch(e){} if(!done){ try{ await idbPutBuf(url,buf); done=true; }catch(e){} } if(done) EV_CACHE_STATS.stores++; }
+function isModelUrl(u){ if(!u) return false; try{ var p=new URL(u,window.location.href); if(p.hostname==="huggingface.co"||p.hostname.indexOf("cdn-lfs")===0) return p.pathname.indexOf("/resolve/")>=0||/\.(onnx|json|txt|bin|wasm|data)$/i.test(p.pathname); if(p.hostname==="cdn.jsdelivr.net") return /\.(wasm|data)$/i.test(p.pathname)&&(p.pathname.indexOf("onnxruntime")>=0||p.pathname.indexOf("piper")>=0); return false; }catch(e){ return false; } }
+var _origFetch=window.fetch?window.fetch.bind(window):null;
+if(_origFetch){ window.fetch=function(input,init){ var url=(typeof input==="string")?input:(input&&input.url)||""; var method=((init&&init.method)||(input&&input.method)||"GET").toUpperCase(); var hasRange=!!((init&&init.headers&&((init.headers.get&&init.headers.get("range"))||init.headers.Range||init.headers.range))||(input&&input.headers&&input.headers.get&&input.headers.get("range"))); if(method!=="GET"||hasRange||!isModelUrl(url)) return _origFetch(input,init); return modelCacheGet(url).then(function(buf){ if(buf){ EV_CACHE_STATS.hits++; return new Response(buf.slice(0),{headers:{"Content-Type":modelContentType(url)}}); } EV_CACHE_STATS.misses++; return _origFetch(input,init).then(function(r){ if(r&&r.ok){ try{ var cl=r.clone(); cl.arrayBuffer().then(function(b){ modelCachePut(url,b); }).catch(function(){}); }catch(e){} } return r; }); }).catch(function(){ return _origFetch(input,init); }); }; }
+
+/* Internal engines — never shown by name in the main UI */
+var engines={
+ big:{key:"big",status:"idle",pct:0,error:"",tts:null,_promise:null},
+ small:{key:"small",status:"idle",pct:0,error:"",tts:null,_promise:null,runtime:FORCE_WASM?"cpu":"auto"},
+ small2:{key:"small2",status:"idle",pct:0,error:"",tts:null,_promise:null,runtime:"cpu"},
+ small3:{key:"small3",status:"idle",pct:0,error:"",tts:null,_promise:null,runtime:"cpu"},
+ piper:{key:"piper",status:"idle",pct:0,error:"",ort:null,createPhon:null,_promise:null,sessions:{}}
+};
+/* Voice catalogue — names/languages only, no engine names */
+var CATALOG=[
+ {id:"Bella",engine:"small",name:"Bella",gender:"female",lang:"en",langLabel:"English (US)",desc:"Warm, friendly and clear",useCase:"Narration"},
+ {id:"Luna",engine:"small",name:"Luna",gender:"female",lang:"en",langLabel:"English (US)",desc:"Soft and calm",useCase:"Stories"},
+ {id:"Rosie",engine:"small",name:"Rosie",gender:"female",lang:"en",langLabel:"English (US)",desc:"Bright and cheerful",useCase:"Social videos"},
+ {id:"Kiki",engine:"small",name:"Kiki",gender:"female",lang:"en",langLabel:"English (US)",desc:"Light and lively",useCase:"Shorts"},
+ {id:"Leo",engine:"small",name:"Leo",gender:"male",lang:"en",langLabel:"English (US)",desc:"Steady and confident",useCase:"Lectures"},
+ {id:"Jasper",engine:"small",name:"Jasper",gender:"male",lang:"en",langLabel:"English (US)",desc:"Deep and relaxed",useCase:"Narration"},
+ {id:"Bruno",engine:"small",name:"Bruno",gender:"male",lang:"en",langLabel:"English (US)",desc:"Strong and warm",useCase:"Explain­ers"},
+ {id:"Hugo",engine:"small",name:"Hugo",gender:"male",lang:"en",langLabel:"English (US)",desc:"Clear and natural",useCase:"Tutorials"},
+ {id:"Bella",engine:"small2",name:"Bella Compact",gender:"female",lang:"en",langLabel:"English (US)",desc:"Warm and friendly — compact, loads fast",useCase:"Narration"},
+ {id:"Luna",engine:"small2",name:"Luna Compact",gender:"female",lang:"en",langLabel:"English (US)",desc:"Soft and calm — compact, loads fast",useCase:"Stories"},
+ {id:"Rosie",engine:"small2",name:"Rosie Compact",gender:"female",lang:"en",langLabel:"English (US)",desc:"Bright and cheerful — compact, loads fast",useCase:"Social videos"},
+ {id:"Kiki",engine:"small2",name:"Kiki Compact",gender:"female",lang:"en",langLabel:"English (US)",desc:"Light and lively — compact, loads fast",useCase:"Shorts"},
+ {id:"Leo",engine:"small2",name:"Leo Compact",gender:"male",lang:"en",langLabel:"English (US)",desc:"Steady and confident — compact, loads fast",useCase:"Lectures"},
+ {id:"Jasper",engine:"small2",name:"Jasper Compact",gender:"male",lang:"en",langLabel:"English (US)",desc:"Deep and relaxed — compact, loads fast",useCase:"Narration"},
+ {id:"Bruno",engine:"small2",name:"Bruno Compact",gender:"male",lang:"en",langLabel:"English (US)",desc:"Strong and warm — compact, loads fast",useCase:"Explainers"},
+ {id:"Hugo",engine:"small2",name:"Hugo Compact",gender:"male",lang:"en",langLabel:"English (US)",desc:"Clear and natural — compact, loads fast",useCase:"Tutorials"},
+ {id:"Bella",engine:"small3",name:"Bella Plus",gender:"female",lang:"en",langLabel:"English (US)",desc:"Warm and friendly — richer, fuller sound",useCase:"Narration"},
+ {id:"Luna",engine:"small3",name:"Luna Plus",gender:"female",lang:"en",langLabel:"English (US)",desc:"Soft and calm — richer, fuller sound",useCase:"Stories"},
+ {id:"Rosie",engine:"small3",name:"Rosie Plus",gender:"female",lang:"en",langLabel:"English (US)",desc:"Bright and cheerful — richer, fuller sound",useCase:"Social videos"},
+ {id:"Kiki",engine:"small3",name:"Kiki Plus",gender:"female",lang:"en",langLabel:"English (US)",desc:"Light and lively — richer, fuller sound",useCase:"Shorts"},
+ {id:"Leo",engine:"small3",name:"Leo Plus",gender:"male",lang:"en",langLabel:"English (US)",desc:"Steady and confident — richer, fuller sound",useCase:"Lectures"},
+ {id:"Jasper",engine:"small3",name:"Jasper Plus",gender:"male",lang:"en",langLabel:"English (US)",desc:"Deep and relaxed — richer, fuller sound",useCase:"Narration"},
+ {id:"Bruno",engine:"small3",name:"Bruno Plus",gender:"male",lang:"en",langLabel:"English (US)",desc:"Strong and warm — richer, fuller sound",useCase:"Explainers"},
+ {id:"Hugo",engine:"small3",name:"Hugo Plus",gender:"male",lang:"en",langLabel:"English (US)",desc:"Clear and natural — richer, fuller sound",useCase:"Tutorials"},
+ {id:"af_heart",engine:"big",name:"Heart",gender:"female",lang:"en",langLabel:"English (US)",desc:"Warm, natural and expressive",useCase:"Narration"},
+ {id:"af_bella",engine:"big",name:"Bella Pro",gender:"female",lang:"en",langLabel:"English (US)",desc:"Smooth and polished",useCase:"Videos"},
+ {id:"af_nicole",engine:"big",name:"Nicole",gender:"female",lang:"en",langLabel:"English (US)",desc:"Soft and gentle",useCase:"Audiobooks"},
+ {id:"af_sarah",engine:"big",name:"Sarah",gender:"female",lang:"en",langLabel:"English (US)",desc:"Clear and confident",useCase:"Lectures"},
+ {id:"af_sky",engine:"big",name:"Sky",gender:"female",lang:"en",langLabel:"English (US)",desc:"Bright and airy",useCase:"Shorts"},
+ {id:"af_alloy",engine:"big",name:"Alloy",gender:"female",lang:"en",langLabel:"English (US)",desc:"Versatile and balanced",useCase:"Narration"},
+ {id:"af_aoede",engine:"big",name:"Aoede",gender:"female",lang:"en",langLabel:"English (US)",desc:"Melodic and expressive",useCase:"Stories"},
+ {id:"af_jessica",engine:"big",name:"Jessica",gender:"female",lang:"en",langLabel:"English (US)",desc:"Warm and conversational",useCase:"Videos"},
+ {id:"af_kore",engine:"big",name:"Kore",gender:"female",lang:"en",langLabel:"English (US)",desc:"Calm and clear",useCase:"Audiobooks"},
+ {id:"af_nova",engine:"big",name:"Nova",gender:"female",lang:"en",langLabel:"English (US)",desc:"Fresh and upbeat",useCase:"Social videos"},
+ {id:"af_river",engine:"big",name:"River",gender:"female",lang:"en",langLabel:"English (US)",desc:"Smooth and relaxed",useCase:"Stories"},
+ {id:"am_adam",engine:"big",name:"Adam",gender:"male",lang:"en",langLabel:"English (US)",desc:"Strong and steady",useCase:"Explain­ers"},
+ {id:"am_michael",engine:"big",name:"Michael",gender:"male",lang:"en",langLabel:"English (US)",desc:"Deep and calm",useCase:"Documentary"},
+ {id:"am_puck",engine:"big",name:"Puck",gender:"male",lang:"en",langLabel:"English (US)",desc:"Playful and energetic",useCase:"Entertainment"},
+ {id:"am_echo",engine:"big",name:"Echo",gender:"male",lang:"en",langLabel:"English (US)",desc:"Resonant and clear",useCase:"Narration"},
+ {id:"am_eric",engine:"big",name:"Eric",gender:"male",lang:"en",langLabel:"English (US)",desc:"Friendly and steady",useCase:"Tutorials"},
+ {id:"am_fenrir",engine:"big",name:"Fenrir",gender:"male",lang:"en",langLabel:"English (US)",desc:"Bold and deep",useCase:"Trailers"},
+ {id:"am_liam",engine:"big",name:"Liam",gender:"male",lang:"en",langLabel:"English (US)",desc:"Young and natural",useCase:"Videos"},
+ {id:"am_onyx",engine:"big",name:"Onyx",gender:"male",lang:"en",langLabel:"English (US)",desc:"Rich and deep",useCase:"Documentary"},
+ {id:"am_santa",engine:"big",name:"Santa",gender:"male",lang:"en",langLabel:"English (US)",desc:"Jolly and warm",useCase:"Entertainment"},
+ {id:"bf_emma",engine:"big",name:"Emma",gender:"female",lang:"en",langLabel:"English (UK)",desc:"Elegant British voice",useCase:"Narration"},
+ {id:"bf_isabella",engine:"big",name:"Isabella",gender:"female",lang:"en",langLabel:"English (UK)",desc:"Warm British voice",useCase:"Stories"},
+ {id:"bf_alice",engine:"big",name:"Alice",gender:"female",lang:"en",langLabel:"English (UK)",desc:"Bright British voice",useCase:"Videos"},
+ {id:"bf_lily",engine:"big",name:"Lily",gender:"female",lang:"en",langLabel:"English (UK)",desc:"Gentle British voice",useCase:"Stories"},
+ {id:"bm_george",engine:"big",name:"George",gender:"male",lang:"en",langLabel:"English (UK)",desc:"Classic British voice",useCase:"Lectures"},
+ {id:"bm_lewis",engine:"big",name:"Lewis",gender:"male",lang:"en",langLabel:"English (UK)",desc:"Calm British voice",useCase:"Tutorials"},
+ {id:"bm_daniel",engine:"big",name:"Daniel",gender:"male",lang:"en",langLabel:"English (UK)",desc:"Polished British voice",useCase:"Narration"},
+ {id:"bm_fable",engine:"big",name:"Fable",gender:"male",lang:"en",langLabel:"English (UK)",desc:"Storyteller British voice",useCase:"Stories"},
+ {id:"ur_PK-fasih-medium",engine:"piper",name:"Fasih",gender:"male",lang:"ur",langLabel:"Urdu",desc:"Clear Urdu voice — phone-safe, works on iPhone",useCase:"Urdu"},
+ {id:"ur_PK-aegis_female-medium",engine:"piper",name:"Aegis",gender:"female",lang:"ur",langLabel:"Urdu",desc:"Clear female Urdu voice — phone-safe, works on iPhone",useCase:"Urdu"},
+ {id:"hi_IN-pratham-medium",engine:"piper",name:"Pratham",gender:"male",lang:"hi",langLabel:"Hindi",desc:"Clear Hindi voice — phone-safe, works on iPhone",useCase:"Hindi"},
+ {id:"hi_IN-priyamvada-medium",engine:"piper",name:"Priyamvada",gender:"female",lang:"hi",langLabel:"Hindi",desc:"Warm female Hindi voice — phone-safe, works on iPhone",useCase:"Hindi"},
+ {id:"hi_IN-rohan-medium",engine:"piper",name:"Rohan",gender:"male",lang:"hi",langLabel:"Hindi",desc:"Warm Hindi voice — phone-safe, works on iPhone",useCase:"Hindi"},
+ {id:"en_GB-alan-medium",engine:"piper",name:"Alan",gender:"male",lang:"en",langLabel:"English (UK)",desc:"Calm British voice — phone-safe",useCase:"Narration"},
+ {id:"en_GB-alba-medium",engine:"piper",name:"Alba",gender:"female",lang:"en",langLabel:"English (UK)",desc:"Gentle Scottish voice — phone-safe",useCase:"Stories"},
+ {id:"en_US-ljspeech-medium",engine:"piper",name:"LJ",gender:"female",lang:"en",langLabel:"English (US)",desc:"Classic audiobook voice — phone-safe",useCase:"Audiobooks"},
+ {id:"en_US-amy-medium",engine:"piper",name:"Amy",gender:"female",lang:"en",langLabel:"English (US)",desc:"Clear American voice — phone-safe",useCase:"Narration"},
+ {id:"en_US-lessac-medium",engine:"piper",name:"Lessac",gender:"female",lang:"en",langLabel:"English (US)",desc:"Polished American voice — phone-safe",useCase:"Audiobooks"},
+ {id:"en_US-kristin-medium",engine:"piper",name:"Kristin",gender:"female",lang:"en",langLabel:"English (US)",desc:"Friendly American voice — phone-safe",useCase:"Videos"},
+ {id:"en_US-hfc_female-medium",engine:"piper",name:"HFC Female",gender:"female",lang:"en",langLabel:"English (US)",desc:"Natural American voice — phone-safe",useCase:"Narration"},
+ {id:"en_US-kathleen-low",engine:"piper",name:"Kathleen",gender:"female",lang:"en",langLabel:"English (US)",desc:"Soft American voice, loads fast — phone-safe",useCase:"Stories"},
+ {id:"en_US-ryan-medium",engine:"piper",name:"Ryan",gender:"male",lang:"en",langLabel:"English (US)",desc:"Steady American voice — phone-safe",useCase:"Lectures"},
+ {id:"en_US-joe-medium",engine:"piper",name:"Joe",gender:"male",lang:"en",langLabel:"English (US)",desc:"Warm American voice — phone-safe",useCase:"Narration"},
+ {id:"en_US-bryce-medium",engine:"piper",name:"Bryce",gender:"male",lang:"en",langLabel:"English (US)",desc:"Clear American voice — phone-safe",useCase:"Tutorials"},
+ {id:"en_US-john-medium",engine:"piper",name:"John",gender:"male",lang:"en",langLabel:"English (US)",desc:"Calm American voice — phone-safe",useCase:"Documentary"},
+ {id:"en_US-norman-medium",engine:"piper",name:"Norman",gender:"male",lang:"en",langLabel:"English (US)",desc:"Relaxed American voice — phone-safe",useCase:"Stories"},
+ {id:"en_US-sam-medium",engine:"piper",name:"Sam",gender:"male",lang:"en",langLabel:"English (US)",desc:"Friendly American voice — phone-safe",useCase:"Videos"},
+ {id:"en_US-arctic-medium",engine:"piper",name:"Arctic",gender:"male",lang:"en",langLabel:"English (US)",desc:"Crisp American voice — phone-safe",useCase:"Explainers"},
+ {id:"en_US-hfc_male-medium",engine:"piper",name:"HFC Male",gender:"male",lang:"en",langLabel:"English (US)",desc:"Natural American voice — phone-safe",useCase:"Narration"},
+ {id:"en_US-danny-low",engine:"piper",name:"Danny",gender:"male",lang:"en",langLabel:"English (US)",desc:"Light American voice, loads fast — phone-safe",useCase:"Shorts"},
+ {id:"en_GB-cori-medium",engine:"piper",name:"Cori",gender:"female",lang:"en",langLabel:"English (UK)",desc:"Clear British voice — phone-safe",useCase:"Narration"},
+ {id:"en_GB-jenny_dioco-medium",engine:"piper",name:"Jenny",gender:"female",lang:"en",langLabel:"English (UK)",desc:"Bright British voice — phone-safe",useCase:"Videos"},
+ {id:"en_GB-aru-medium",engine:"piper",name:"Aru",gender:"female",lang:"en",langLabel:"English (UK)",desc:"Gentle British voice — phone-safe",useCase:"Stories"},
+ {id:"en_GB-northern_english_male-medium",engine:"piper",name:"Northern",gender:"male",lang:"en",langLabel:"English (UK)",desc:"Northern British voice — phone-safe",useCase:"Narration"},
+ {id:"en_GB-vctk-medium",engine:"piper",name:"VCTK",gender:"male",lang:"en",langLabel:"English (UK)",desc:"Versatile British voice — phone-safe",useCase:"Tutorials"}
+];
+var state={voice:null,speed:1,stability:50,similarity:75,style:0,filterLang:"all",filterGender:"all",search:"",history:[],generating:false,lastFail:null};
+var allVoices=CATALOG.slice();
+var deviceVoices=[];
+function $(id){return document.getElementById(id);}
+function cap(s){return s?s.charAt(0).toUpperCase()+s.slice(1):s;}
+function faceClass(n){var h=0;for(var i=0;i<n.length;i++)h=(h*31+n.charCodeAt(i))>>>0;return "g"+((h%8)+1);}
+/* Notification cards — white card, icon, title, message, close button (ElevenLabs style) */
+function notify(title,message,type){type=type||"info";if(!title&&message){title=message;message="";}var stack=$("notifyStack");if(!stack)return;var card=document.createElement("div");card.className="notify "+type;var ico=document.createElement("span");ico.className="n-ico";ico.setAttribute("aria-hidden","true");ico.innerHTML=type==="err"?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 6v7M12 16.8v.4"/></svg>':(type==="ok"?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5L19.5 7"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 11v6M12 7.2v.4"/></svg>');var main=document.createElement("div");main.className="n-main";if(title){var t=document.createElement("div");t.className="n-title";t.textContent=title;main.appendChild(t);}if(message){var m=document.createElement("div");m.className="n-msg";m.textContent=message;main.appendChild(m);}var x=document.createElement("button");x.className="n-x";x.setAttribute("aria-label","Dismiss notification");x.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>';var dismissed=false;function dismiss(){if(dismissed)return;dismissed=true;card.classList.add("hide");setTimeout(function(){if(card.parentNode)card.parentNode.removeChild(card);},280);}x.addEventListener("click",dismiss);card.appendChild(ico);card.appendChild(main);card.appendChild(x);stack.appendChild(card);setTimeout(dismiss,type==="err"?9000:4500);}
+function toast(m){notify("",m,"ok");}
+function showView(name){if(name==="library"){var vl=$("voiceList");if(vl&&!vl.children.length&&typeof renderVoices==="function")renderVoices();}document.querySelectorAll(".view").forEach(function(v){v.classList.remove("active");});$("view-"+name).classList.add("active");document.querySelectorAll("[data-nav]").forEach(function(b){b.classList.toggle("active",b.getAttribute("data-nav")===name);});window.scrollTo({top:0});var mn=document.querySelector("main");if(mn){mn.scrollTop=0;requestAnimationFrame(function(){mn.scrollTop=0;});}}
+document.querySelectorAll("[data-nav]").forEach(function(b){b.addEventListener("click",function(){showView(b.getAttribute("data-nav"));});});
+$("changeVoiceBtn").addEventListener("click",function(){showView("library");});
+$("freeBtn").addEventListener("click",function(){showView("studio");$("ttsText").focus();});
+var textEl=$("ttsText");
+function detectLang(t){if(/[\u0600-\u06FF]/.test(t))return{code:"ur",label:"Urdu"};if(/[\u0900-\u097F]/.test(t))return{code:"hi",label:"Hindi"};return{code:"en",label:"English"};}
+var CHAR_LIMIT=10000;
+function refreshEditor(){var n=textEl.value.length;$("charNow").textContent=n.toLocaleString();$("charNow").parentNode.style.color=n>=CHAR_LIMIT?"var(--error)":"";var ln=$("limitNotice");if(ln)ln.classList.toggle("show",n>=CHAR_LIMIT);var d=detectLang(textEl.value);$("langDetect").textContent="Language: "+d.label;textEl.classList.toggle("urdu",d.code==="ur");}
+textEl.addEventListener("input",refreshEditor);refreshEditor();
+$("clearBtn").addEventListener("click",function(){textEl.value="";refreshEditor();textEl.focus();try{sessionStorage.removeItem(DRAFT_KEY);}catch(e){}});
+/* Draft survival: the script text and selected voice are kept in
+   sessionStorage (this tab session only) as they change, so if mobile
+   Safari reloads the tab under memory pressure — or a generation fails —
+   the editor comes back exactly as it was instead of cleared. */
+var DRAFT_KEY="ev-draft-v1";
+function saveDraft(){ try{ sessionStorage.setItem(DRAFT_KEY,JSON.stringify({t:textEl.value,v:state.voice?state.voice.engine+":"+state.voice.id:""})); }catch(e){} }
+textEl.addEventListener("input",function(){ if(saveDraft._t)clearTimeout(saveDraft._t); saveDraft._t=setTimeout(saveDraft,400); });
+window.addEventListener("pagehide",saveDraft);
+/* Global failure net: an uncaught error or rejected promise during a
+   generation must NEVER wipe the page. It releases the Generate latch,
+   keeps the text and voice untouched, and shows the exact error with
+   Retry — the same recovery as a handled failure. */
+function generationCrashGuard(message){ if(!state.generating) return; try{ progFail(); }catch(e){} state.generating=false; var b=$("generateBtn"); if(b){ b.disabled=false; try{ setGenBtn(null); }catch(e){} } try{ setPlayerState("Ready"); }catch(e){} var v=state.voice||JOB_VOICE; if(v&&typeof showRetry==="function") showRetry(v,"Generation stopped","An unexpected error interrupted generation: "+message+" Your script and voice are unchanged — tap Retry to run it again."); if(typeof notify==="function") notify("Generation stopped","An unexpected error interrupted generation. Your script and voice are unchanged — tap Retry under the player.","err"); if(typeof scheduleWarmResume==="function") scheduleWarmResume(); }
+window.addEventListener("error",function(ev){ generationCrashGuard((ev&&ev.message)?ev.message:"unknown error"); });
+window.addEventListener("unhandledrejection",function(ev){ var r=ev&&ev.reason; generationCrashGuard(r?((r.message)?r.message:String(r)):"unknown error"); });
+function syncSettingLabels(){$("setSpeedVal").textContent=state.speed.toFixed(2)+"×";$("setStabilityVal").textContent=Math.round(state.stability)+"%";$("setSimilarityVal").textContent=Math.round(state.similarity)+"%";$("setStyleVal").textContent=Math.round(state.style)+"%";}
+[["setSpeed","speed"],["setStability","stability"],["setSimilarity","similarity"],["setStyle","style"]].forEach(function(pair){var el=$(pair[0]);if(el)el.addEventListener("input",function(){state[pair[1]]=parseFloat(el.value);syncSettingLabels();});});
+$("settingsReset").addEventListener("click",function(){state.speed=1;state.stability=50;state.similarity=75;state.style=0;$("setSpeed").value="1";$("setStability").value="50";$("setSimilarity").value="75";$("setStyle").value="0";syncSettingLabels();toast("Voice settings reset");});
+syncSettingLabels();
+/* ---- Single player state machine + real-work progress ----
+   States: Ready, Downloading, Preparing, Generating, Playing, Paused.
+   Exactly ONE label is ever shown, and it changes only on a real transition —
+   progress reporting can never flip a Playing label back to Downloading.
+   The % comes ONLY from real work: downloaded bytes (library progress
+   callbacks / streamed fetches), completed load steps, and finished
+   generation chunks. No timer ever invents a %, so nothing stalls at 92%:
+   when the work finishes, progDone() fires and the bar shows 100% at once. */
+var PS={state:"Ready",detail:""};
+var JOB_VOICE=null;      /* voice the current job belongs to (card badges) */
+var WARM_SILENT=false;   /* background warm-up in flight: never touches the UI */
+function setPlayerState(st,detail){ detail=detail||""; if(PS.state===st&&PS.detail===detail) return; PS.state=st; PS.detail=detail; var el=$("playerStatus"); if(el) el.textContent=detail?(st+" · "+detail):st; var sp=$("playerSpin"); if(sp) sp.hidden=!(st==="Downloading"||st==="Preparing"||st==="Generating"); if(state.generating&&typeof setGenBtn==="function"){ if(st==="Downloading") setGenBtn("Downloading voice…"); else if(st==="Preparing") setGenBtn("Preparing voice…"); else if(st==="Generating") setGenBtn("Generating…"); } if(typeof refreshReadyBadges==="function") refreshReadyBadges(); }
+/* Timed waits: a stalled download or a wedged WASM call must never latch the
+   UI dead. The waiter fails with a clear message, the caller's finally
+   releases the button, and the load keeps going in the background — so a
+   Retry tap a few seconds later usually finds the voice ready. */
+function withTimeout(p,ms,msg){ return new Promise(function(res,rej){ var t=setTimeout(function(){ var er=new Error(msg); er._timeout=true; rej(er); },ms); Promise.resolve(p).then(function(v){ clearTimeout(t); res(v); },function(e){ clearTimeout(t); rej(e); }); }); }
+var GEN_BTN_HTML=null;
+function setGenBtn(stage){ var b=$("generateBtn"); if(!b) return; if(!GEN_BTN_HTML) GEN_BTN_HTML=b.innerHTML; if(!stage){ b.innerHTML=GEN_BTN_HTML; b.classList.remove("busy"); return; } b.classList.add("busy"); b.innerHTML='<span class="spin" aria-hidden="true"></span>'+stage; }
+var _prog={pct:0,stage:"",visible:false,detail:""};
+function _uiMuted(){ return WARM_SILENT&&!JOB_VOICE; }
+function _renderProg(){ if(_uiMuted()) return; var bar=$("loadProgress"); var meta=$("progressMeta"); if(!bar) return; bar.classList.add("show"); if(meta) meta.classList.add("show"); var fill=bar.querySelector("i"); if(_prog.pct==null){ fill.classList.add("indet"); fill.style.width=""; } else { fill.classList.remove("indet"); fill.style.width=_prog.pct+"%"; } var st=$("progressStage"); if(st) st.textContent=_prog.stage+(_prog.detail?" · "+_prog.detail:""); var pc=$("progressPct"); if(pc) pc.textContent=(_prog.pct==null?"":Math.floor(_prog.pct)+"%"); }
+function _syncStateFromStage(){ if(_uiMuted()) return; var s=_prog.stage||""; var d=(_prog.pct==null?"":Math.floor(_prog.pct)+"%"); if(s.indexOf("Downloading")===0) setPlayerState("Downloading",d); else if(s.indexOf("Generating")===0) setPlayerState("Generating",d); else if(s.indexOf("Preparing")===0) setPlayerState("Preparing",d); }
+/* Honest progress rules:
+   - Only a foreground job may write progress. Background warm-up loads are
+     fully muted here (WARM_SILENT), so two engines can never fight over the
+     one bar — that fight was the fluctuating 15/38/58/60% the user saw.
+   - The % is always real work within the CURRENT stage: downloaded bytes
+     during Downloading, finished chunks during Generating. Changing stage
+     resets the baseline, so a stage can sit at its real value instead of
+     being pinned to a fake band (the old code mapped downloads into 2–55,
+     then jumped to 58, then started generation at 60 — a stall inside the
+     first generated chunk therefore looked like "stuck at 60%" forever).
+   - After a failure, progFail() latches the bar shut: late progress
+     callbacks from a still-running background load can never overwrite the
+     error + Retry the user needs to see. */
+var _progFailed=false;
+function progBegin(stage,pct){ if(WARM_SILENT) return; _progFailed=false; _prog.visible=true; _prog.stage=stage||"Preparing voice"; _prog.pct=(typeof pct==="number")?pct:null; _prog.detail=""; _renderProg(); _syncStateFromStage(); }
+function progSet(stage,pct){ if(WARM_SILENT||_progFailed) return; if(stage&&stage!==_prog.stage){ _prog.stage=stage; _prog.pct=(typeof pct==="number")?Math.min(100,pct):null; _prog.detail=""; } else if(typeof pct==="number"){ _prog.pct=Math.max(_prog.pct||0,Math.min(100,pct)); } _renderProg(); _syncStateFromStage(); if(typeof refreshReadyBadges==="function") refreshReadyBadges(); }
+function progIndet(stage){ if(WARM_SILENT||_progFailed) return; if(stage) _prog.stage=stage; _prog.pct=null; _prog.detail=""; _renderProg(); _syncStateFromStage(); }
+function _hideBar(){ _prog.visible=false; _prog.pct=0; _prog.stage=""; _prog.detail=""; var bar=$("loadProgress"); var meta=$("progressMeta"); if(bar) bar.classList.remove("show"); if(meta) meta.classList.remove("show"); }
+function progHide(){ _progFailed=false; _hideBar(); }
+function progFail(){ _progFailed=true; _hideBar(); }
+function progDone(){ if(WARM_SILENT||_progFailed) return; _prog.stage="Done"; _prog.pct=100; _renderProg(); setTimeout(progHide,650); }
+/* Back-compat wrappers — every loader funnels into the real progress above */
+function setLoadProgress(pct,text){ if(pct==null){ progHide(); return; } progSet(text||_prog.stage,pct); }
+function startLiveProgress(stage){ progBegin(stage||"Preparing voice",null); }
+function updateLiveStage(stage,pct){ progSet(stage,pct); }
+function finishProgress(stage){ progDone(); }
+function showRetry(voice,title,msg){state.lastFail=voice;$("alertTitle").textContent=title||"Something went wrong";$("alertMsg").textContent=msg||"";$("retryRow").classList.add("show");}
+function hideRetry(){$("retryRow").classList.remove("show");}
+$("retryBtn").addEventListener("click",function(){hideRetry();if(state.lastFail){var e=engines[state.lastFail.engine];e.status="idle";e._promise=null;e.tts=null;if(e.sessions)delete e.sessions[state.lastFail.id];previewOrGenerate(state.lastFail);}});
+$("fallbackBtn").addEventListener("click",function(){hideRetry();var dv=deviceVoices[0]||allVoices.filter(function(v){return v.engine==="small2"&&v.id==="Bruno";})[0]||allVoices.filter(function(v){return v.engine==="small";})[0];if(dv){selectVoice(dv,true);toast("Switched to "+dv.name+" — try Generate again");}else toast("No fallback voice is available on this device");});
+var lastAction=null;
+function previewOrGenerate(v){if(lastAction==="gen"){$("generateBtn").click();}else{previewVoice(v,null);}}
+/* ---- loaders (one at a time, lazy) ---- */
+function progressCb(e){var files={};return function(info){if(!info)return;e._lastProgTs=Date.now();if(info.status==="progress"&&info.file){files[info.file]={loaded:info.loaded||0,total:info.total||0};var ld=0,tt=0;Object.keys(files).forEach(function(k){ld+=files[k].loaded;tt+=files[k].total;});if(tt>0){var real=Math.round(ld/tt*100); if(real>=(e.pct||0))e.pct=real; progSet("Downloading voice", e.pct); if(!WARM_SILENT&&!_progFailed){_prog.detail=(ld/1048576).toFixed(1)+" MB of "+(tt/1048576).toFixed(1)+" MB";_renderProg();}}}else if(info.status==="initiate"){progSet("Downloading voice");}else if(info.status==="done"){progSet("Preparing voice");}else if(info.status==="ready"){progSet("Preparing voice");}};}
+/* ---- Download manager ----
+   The model libraries (kitten/kokoro via transformers-style loaders) fetch
+   with no timeout and no retry of their own: one stalled connection used to
+   hang the load forever at whatever % it had reached, with no error and no
+   way out. This manager wraps every engine load with:
+   - a stall watchdog: if no new data/step arrives for 45s, or one attempt
+     runs past 5 minutes, the attempt is abandoned and retried (up to 3
+     attempts). Files that already completed stay in the browser cache, so a
+     retry resumes from them instead of starting over.
+   - an exact final error naming the engine, the attempt count and the cause,
+     which the caller shows with the Retry button. */
+function sleepMs(ms){return new Promise(function(r){setTimeout(r,ms);});}
+/* Yield a real frame to the browser: lets the spinner paint, the progress
+   bar move and taps (tabs included) register between synthesis chunks.
+   Without this, a long script's chunk loop starved the main thread and the
+   whole page looked hung on iPhone. */
+function yieldUI(){return new Promise(function(r){if(window.requestAnimationFrame){requestAnimationFrame(function(){setTimeout(r,0);});}else{setTimeout(r,0);}});}
+/* Background warm-up HALT switch: the moment the user taps Generate or
+   Preview, haltWarmUp() stops the warm-up queue from starting any new work
+   (the one step already in flight finishes, nothing new begins), so the
+   single WASM/main thread belongs to the user's job alone. Warm-up resumes
+   a few seconds after the job ends. */
+var WARM_HALTED=false; var warmEpoch=0; var _warmResumeT=null;
+function haltWarmUp(){ WARM_HALTED=true; warmEpoch++; WARM_SILENT=false; }
+function scheduleWarmResume(){ if(_warmResumeT)clearTimeout(_warmResumeT); _warmResumeT=setTimeout(function(){ WARM_HALTED=false; if(typeof warmStep==="function") warmStep(); },2500); }
+/* Synthesis is serialised PER ENGINE: an ONNX session is not safe for two
+   generate() calls at once, and a background warm-up preview colliding with
+   the user's generation on the same session was a real cause of the total
+   freeze. Jobs for one engine now queue; the user's job waits at most for
+   one short preview sentence already in flight. */
+var _synthChains={};
+function runSynthExclusive(engineKey,fn){ var prev=_synthChains[engineKey]||Promise.resolve(); var run=prev.then(fn,fn); _synthChains[engineKey]=run.then(function(){},function(){}); return run; }
+function withStallWatch(e,p){
+ var started=Date.now();
+ return new Promise(function(res,rej){
+  var done=false;
+  var iv=setInterval(function(){
+   if(done)return;
+   var now=Date.now();
+   if(now-(e._lastProgTs||started)>45000){ done=true; clearInterval(iv); var er=new Error("Download stalled — no new data arrived for 45 seconds (attempt "+(e._attempt||1)+" of 3). Files already fetched stay cached, so the retry continues from them."); er._stall=true; rej(er); }
+   else if(now-started>300000){ done=true; clearInterval(iv); var er2=new Error("Download timed out after 5 minutes with no finish (attempt "+(e._attempt||1)+" of 3)."); er2._stall=true; rej(er2); }
+  },3000);
+  Promise.resolve(p).then(function(v){ if(!done){done=true;clearInterval(iv);res(v);} },function(err){ if(!done){done=true;clearInterval(iv);rej(err);} });
+ });
+}
+function loadEngine(key){
+ var e=engines[key];if(e.status==="ready")return Promise.resolve(e);
+ if(e._promise){ /* The manager promise always settles (stall watchdog), so only abandon a load that has somehow run past 20 minutes */ if(e._since&&Date.now()-e._since>1200000){e.status="idle";e._promise=null;}else return e._promise; }
+ e.status="loading";e.error="";e.pct=0;e._since=Date.now();e._lastProgTs=Date.now();e._attempt=1;
+ progBegin(key==="piper"?"Preparing voice":"Downloading voice", key==="piper"?null:((typeof e.pct==="number")?e.pct:0));
+ e._promise=(async function(){
+  var lastErr=null;
+  for(var attempt=1;attempt<=3;attempt++){
+   e._attempt=attempt;e._lastProgTs=Date.now();
+   try{
+    var out=await withStallWatch(e,loadEngineOnce(key));
+    e.status="ready";e.pct=100;refreshReadyBadges();return out;
+   }catch(err){
+    lastErr=err;e.tts=null;
+    if(attempt<3){
+     if(!WARM_SILENT&&!_progFailed){ progSet(key==="piper"?"Preparing voice":"Downloading voice"); _prog.detail="connection stalled — retrying (attempt "+(attempt+1)+" of 3)"; _renderProg(); }
+     await sleepMs(1200); continue;
+    }
+    e.status="error";e.error=(err&&err.message)?err.message:String(err);e._promise=null;
+    throw new Error(e.error+" (failed after 3 attempts)");
+   }
+  }
+  throw lastErr;
+ })();
+ return e._promise;
+}
+function loadEngineOnce(key){
+ var e=engines[key];
+ return (async function(){try{
+  if(key==="big"){
+   var hasGPU=await detectGPU();
+   /* Force single-thread WASM env before any model loads — this is the fallback path */
+   try{var ortPre2=await import("https://cdn.jsdelivr.net/npm/onnxruntime-web@1.24.2/+esm");if(ortPre2.env&&ortPre2.env.wasm){ortPre2.env.wasm.wasmPaths="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.24.2/dist/";try{ortPre2.env.wasm.numThreads=1;}catch(_e){}}}catch(_pe){}
+   var mod=null,lastErr=null;var urls=["https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/dist/kokoro.web.js","https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/+esm"];
+   for(var i=0;i<urls.length&&!mod;i++){try{mod=await import(urls[i]);}catch(err){lastErr=err;}}
+   if(!mod)throw lastErr||new Error("Could not download the voice files. Check your connection and tap Retry.");
+   var wantGPU=hasGPU&&!FORCE_WASM;
+   if(!wantGPU){ showBackendNote("Compatibility mode: no GPU was found on this device, so this voice is running in safe mode. It still works — the first load may just take a little longer."); updateLiveStage("Downloading voice"); }
+   if(wantGPU){
+     try{ updateLiveStage("Downloading voice"); e.tts=await mod.KokoroTTS.from_pretrained("onnx-community/Kokoro-82M-v1.0-ONNX",{dtype:"q8",device:"webgpu",progress_callback:progressCb(e)}); }
+     catch(err2){
+       /* WebGPU adapter failed at runtime — automatic WASM single-thread fallback, never a dead end */
+       showBackendNote("Compatibility mode: your GPU could not be used, so this voice switched to safe mode automatically. It still works — the first load may take a little longer.");
+       updateLiveStage("Preparing voice");
+       try{ e.tts=await mod.KokoroTTS.from_pretrained("onnx-community/Kokoro-82M-v1.0-ONNX",{dtype:"q8",device:"wasm",progress_callback:progressCb(e)}); }
+       catch(err3){ try{ e.tts=await mod.KokoroTTS.from_pretrained("onnx-community/Kokoro-82M-v1.0-ONNX",{dtype:"fp32",device:"wasm",progress_callback:progressCb(e)}); }catch(err4){ throw err3; } }
+     }
+   }else{
+     /* No GPU — go straight to WASM, do not even attempt WebGPU */
+     try{ e.tts=await mod.KokoroTTS.from_pretrained("onnx-community/Kokoro-82M-v1.0-ONNX",{dtype:"q8",device:"wasm",progress_callback:progressCb(e)}); }
+     catch(werr){ try{ e.tts=await mod.KokoroTTS.from_pretrained("onnx-community/Kokoro-82M-v1.0-ONNX",{dtype:"fp32",device:"wasm",progress_callback:progressCb(e)}); }catch(werr2){ throw werr; } }
+   }
+  }else if(key==="small"||key==="small2"||key==="small3"){
+   try{var ortPre=await import("https://cdn.jsdelivr.net/npm/onnxruntime-web@1.24.2/+esm");if(ortPre.env&&ortPre.env.wasm){if(!ortPre.env.wasm.wasmPaths)ortPre.env.wasm.wasmPaths="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.24.2/dist/";try{var wasmEnv=ortPre.env.wasm;Object.defineProperty(wasmEnv,"numThreads",{configurable:true,get:function(){return 1;},set:function(){}});}catch(trapErr){try{ortPre.env.wasm.numThreads=1;}catch(e2){}}}}catch(preErr){}
+   progSet("Downloading voice");
+   var m2=await import("https://cdn.jsdelivr.net/npm/kitten-tts-js@0.1.2/+esm");
+   e._lastProgTs=Date.now();
+   var repo=key==="small"?"KittenML/kitten-tts-nano-0.8":(key==="small2"?"KittenML/kitten-tts-micro-0.8":"KittenML/kitten-tts-mini-0.8");
+   progSet("Downloading voice");
+   try{ e.tts=await m2.KittenTTS.from_pretrained(repo,{progress_callback:progressCb(e)}); }
+   catch(optErr){ e.tts=await m2.KittenTTS.from_pretrained(repo); }
+   progSet("Preparing voice");
+  }else if(key==="piper"){
+   progSet("Preparing voice");
+   var ortMod=await import("https://cdn.jsdelivr.net/npm/onnxruntime-web@1.18.0/+esm");
+   e.ort=ortMod;e._lastProgTs=Date.now();
+   if(ortMod.env&&ortMod.env.wasm){ortMod.env.wasm.wasmPaths="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.18.0/dist/";ortMod.env.wasm.numThreads=1;}
+   progSet("Preparing voice");
+   var phonUrls=["https://cdn.jsdelivr.net/npm/@mintplex-labs/piper-tts-web@1.0.1/dist/piper-DTheUDfI.js","https://cdn.jsdelivr.net/npm/@mintplex-labs/piper-tts-web@1.0.1/+esm","https://cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.0/build/piper_phonemize.js"];
+   e.createPhon=null;
+   for(var pi=0;pi<phonUrls.length&&!e.createPhon;pi++){ try{ var phonMod=await import(phonUrls[pi]); e.createPhon=phonMod.createPiperPhonemize||phonMod.createPhonemize||phonMod.default||null; if(typeof e.createPhon!=="function")e.createPhon=null; }catch(phErr){} }
+   if(!e.createPhon)throw new Error("The voice tools for this voice could not load. Check your connection and tap Retry.");
+   progSet("Preparing voice");
+  }
+  e.pct=100;progIndet("Preparing voice");refreshReadyBadges();
+  return e;
+ }catch(err){ throw err; }
+ })();
+}
+function encodeWAV(samples,sampleRate){var buffer=new ArrayBuffer(44+samples.length*2);var view=new DataView(buffer);function ws(o,s){for(var i=0;i<s.length;i++)view.setUint8(o+i,s.charCodeAt(i));}ws(0,"RIFF");view.setUint32(4,36+samples.length*2,true);ws(8,"WAVE");ws(12,"fmt ");view.setUint32(16,16,true);view.setUint16(20,1,true);view.setUint16(22,1,true);view.setUint32(24,sampleRate,true);view.setUint32(28,sampleRate*2,true);view.setUint16(32,2,true);view.setUint16(34,16,true);ws(36,"data");view.setUint32(40,samples.length*2,true);var off=44;for(var i=0;i<samples.length;i++){var s=Math.max(-1,Math.min(1,samples[i]));view.setInt16(off,s<0?s*0x8000:s*0x7FFF,true);off+=2;}return new Blob([buffer],{type:"audio/wav"});}
+/* Streaming WAV assembly for long generations: each finished chunk is
+   converted to 16-bit PCM (half the bytes of Float32) and released, then
+   the final file is a Blob of the header + the chunk buffers. The old
+   path kept every Float32 chunk, concatenated them into a second full
+   copy, processed a third copy and encoded a fourth — for a 10,000-char
+   script that peak is what got the tab killed on phones. */
+function floatToInt16(pcm){ var o=new Int16Array(pcm.length); for(var i=0;i<pcm.length;i++){ var s=Math.max(-1,Math.min(1,pcm[i])); o[i]=s<0?s*0x8000:s*0x7FFF; } return o; }
+function encodeWAVParts(int16Parts,totalSamples,sampleRate){ var header=new ArrayBuffer(44); var view=new DataView(header); function ws(o,s){ for(var i=0;i<s.length;i++) view.setUint8(o+i,s.charCodeAt(i)); } ws(0,"RIFF"); view.setUint32(4,36+totalSamples*2,true); ws(8,"WAVE"); ws(12,"fmt "); view.setUint32(16,16,true); view.setUint16(20,1,true); view.setUint16(22,1,true); view.setUint32(24,sampleRate,true); view.setUint32(28,sampleRate*2,true); view.setUint16(32,2,true); view.setUint16(34,16,true); ws(36,"data"); view.setUint32(40,totalSamples*2,true); var blobs=[header]; int16Parts.forEach(function(p){ blobs.push(p.buffer.slice(p.byteOffset,p.byteOffset+p.byteLength)); }); return new Blob(blobs,{type:"audio/wav"}); }
+function splitChunks(text,maxLen){var parts=text.match(/[^.!?\n।؟۔]+[.!?\n।؟۔]*/g)||[text];var out=[],buf="";parts.forEach(function(p){if((buf+p).length>maxLen&&buf){out.push(buf);buf=p;}else buf+=p;});if(buf.trim())out.push(buf);var fin=[];out.forEach(function(c){while(c.length>maxLen){fin.push(c.slice(0,maxLen));c=c.slice(maxLen);}if(c.trim())fin.push(c);});return fin.filter(function(c){return c.trim().length;});}
+/* Piper voices run through a direct loader: the packaged Piper web library
+   only ships a fixed voice list with no Urdu or Hindi voices in it, stores
+   files in OPFS (blocked in many in-app browsers) and forces multi-threaded
+   WASM (needs cross-origin isolation). Loading the voice files straight from
+   rhasspy/piper-voices with a single-thread runtime avoids all three. */
+var PIPER_BASE="https://huggingface.co/rhasspy/piper-voices/resolve/main/";
+var PIPER_FILES={"ur_PK-fasih-medium":"ur/ur_PK/fasih/medium/ur_PK-fasih-medium","ur_PK-aegis_female-medium":"ur/ur_PK/aegis_female/medium/ur_PK-aegis_female-medium","hi_IN-pratham-medium":"hi/hi_IN/pratham/medium/hi_IN-pratham-medium","hi_IN-priyamvada-medium":"hi/hi_IN/priyamvada/medium/hi_IN-priyamvada-medium","hi_IN-rohan-medium":"hi/hi_IN/rohan/medium/hi_IN-rohan-medium","en_GB-alan-medium":"en/en_GB/alan/medium/en_GB-alan-medium","en_GB-alba-medium":"en/en_GB/alba/medium/en_GB-alba-medium","en_US-ljspeech-medium":"en/en_US/ljspeech/medium/en_US-ljspeech-medium","en_US-amy-medium":"en/en_US/amy/medium/en_US-amy-medium","en_US-lessac-medium":"en/en_US/lessac/medium/en_US-lessac-medium","en_US-kristin-medium":"en/en_US/kristin/medium/en_US-kristin-medium","en_US-hfc_female-medium":"en/en_US/hfc_female/medium/en_US-hfc_female-medium","en_US-kathleen-low":"en/en_US/kathleen/low/en_US-kathleen-low","en_US-ryan-medium":"en/en_US/ryan/medium/en_US-ryan-medium","en_US-joe-medium":"en/en_US/joe/medium/en_US-joe-medium","en_US-bryce-medium":"en/en_US/bryce/medium/en_US-bryce-medium","en_US-john-medium":"en/en_US/john/medium/en_US-john-medium","en_US-norman-medium":"en/en_US/norman/medium/en_US-norman-medium","en_US-sam-medium":"en/en_US/sam/medium/en_US-sam-medium","en_US-arctic-medium":"en/en_US/arctic/medium/en_US-arctic-medium","en_US-hfc_male-medium":"en/en_US/hfc_male/medium/en_US-hfc_male-medium","en_US-danny-low":"en/en_US/danny/low/en_US-danny-low","en_GB-cori-medium":"en/en_GB/cori/medium/en_GB-cori-medium","en_GB-jenny_dioco-medium":"en/en_GB/jenny_dioco/medium/en_GB-jenny_dioco-medium","en_GB-aru-medium":"en/en_GB/aru/medium/en_GB-aru-medium","en_GB-northern_english_male-medium":"en/en_GB/northern_english_male/medium/en_GB-northern_english_male-medium","en_GB-vctk-medium":"en/en_GB/vctk/medium/en_GB-vctk-medium"};
+function fetchWithTimeout(url,ms){ if(typeof AbortController==="undefined") return fetch(url); var c=new AbortController(); var t=setTimeout(function(){try{c.abort();}catch(_e){}},ms); return fetch(url,{signal:c.signal}).then(function(r){clearTimeout(t);return r;},function(err){clearTimeout(t); if(err&&err.name==="AbortError") throw new Error("Request timed out after "+Math.round(ms/1000)+"s"); throw err;}); }
+function readWithStall(reader,ms){ return Promise.race([reader.read(), new Promise(function(_res,rej){ setTimeout(function(){ var er=new Error("Download stalled — no data arrived for "+Math.round(ms/1000)+" seconds"); er._stall=true; try{reader.cancel();}catch(_e){} rej(er); },ms); })]); }
+/* Streamed model download with a per-read stall timeout and up to 3 attempts.
+   The old version awaited reader.read() with no timeout at all: one stalled
+   connection hung the voice download forever at its last %.
+   Cache API first: a model fetched on any earlier visit is served straight
+   from the device's persistent cache — no network, no download wait at all.
+   Every successful download is stored back into that cache, so each voice
+   only ever downloads once per device. */
+async function fetchBuf(url,onPct){
+ var hb=await modelCacheGet(url);
+ if(hb&&hb.byteLength){ EV_CACHE_STATS.hits++; if(onPct)onPct(1,hb.byteLength,hb.byteLength); return hb; }
+ EV_CACHE_STATS.misses++;
+ var lastErr=null;
+ for(var attempt=1;attempt<=3;attempt++){
+  try{
+   var r=await fetchWithTimeout(url,45000);
+   if(!r.ok)throw new Error("A voice file could not be downloaded (HTTP "+r.status+").");
+   var total=parseInt(r.headers.get("content-length")||"0",10);
+   var result;
+   if(!r.body||!total||!r.body.getReader){ result=await r.arrayBuffer(); }
+   else{
+    var reader=r.body.getReader();var parts=[];var got=0;
+    while(true){var res=await readWithStall(reader,30000);if(res.done)break;parts.push(res.value);got+=res.value.length;if(onPct)onPct(Math.min(1,got/total),got,total);}
+    var buf=new Uint8Array(got);var off=0;parts.forEach(function(p){buf.set(p,off);off+=p.length;});result=buf.buffer;
+   }
+   try{ if(result&&result.byteLength) await modelCachePut(url,result); }catch(_pe){}
+   return result;
+  }catch(err){
+   lastErr=err;
+   if(attempt<3){ await sleepMs(1000); continue; }
+   throw new Error("A voice file could not be downloaded after 3 attempts ("+((err&&err.message)?err.message:String(err))+"). Check your connection and tap Retry.");
+  }
+ }
+ throw lastErr;
+}
+async function piperSession(voice){
+ var e=engines.piper;await loadEngine("piper");
+ if(e.sessions[voice.id])return e.sessions[voice.id];
+ var rel=PIPER_FILES[voice.id];if(!rel)throw new Error("This voice is not available on this device.");
+ progSet("Downloading voice",0);
+ var cfgBuf=await fetchBuf(PIPER_BASE+rel+".onnx.json",null);
+ var cfg=JSON.parse(new TextDecoder().decode(cfgBuf));
+ var buf=await fetchBuf(PIPER_BASE+rel+".onnx",function(f,got,total){e._lastProgTs=Date.now();var real=Math.round(f*100);if(real>=(e.pct||0))e.pct=real;progSet("Downloading voice",real);if(!WARM_SILENT&&!_progFailed&&total){_prog.detail=(got/1048576).toFixed(1)+" MB of "+(total/1048576).toFixed(1)+" MB";_renderProg();}});
+ progIndet("Preparing voice");
+ var session=await e.ort.InferenceSession.create(buf,{executionProviders:["wasm"]});
+ /* Bound Piper memory: at most 2 voice sessions stay alive. Each session
+    holds a full model in WASM memory; keeping all 27 was a direct cause
+    of the tab being killed mid-generation on phones. Evicted voices
+    reload instantly from the persistent cache — no re-download. */
+ var skeys=Object.keys(e.sessions); while(skeys.length>=2){ var oldK=skeys.shift(); var oldS=e.sessions[oldK]; delete e.sessions[oldK]; try{ if(oldS.session&&oldS.session.release) oldS.session.release(); else if(oldS.session&&oldS.session.dispose) oldS.session.dispose(); }catch(_re){} }
+ var entry={session:session,config:cfg};e.sessions[voice.id]=entry;e.pct=100;refreshReadyBadges();return entry;
+}
+async function piperPhonemes(e,espeakVoice,text,cfg){
+ var ids=null;
+ try{
+ var mod=await e.createPhon({print:function(line){try{var j=JSON.parse(line);if(j&&j.phoneme_ids&&!ids)ids=j.phoneme_ids;}catch(err){}},printErr:function(){},locateFile:function(f){if(f.slice(-5)===".wasm")return "https://cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.0/build/piper_phonemize.wasm";if(f.slice(-5)===".data")return "https://cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.0/build/piper_phonemize.data";return f;}});
+ try{await mod.callMain(["-l",espeakVoice,"--input",JSON.stringify([{text:text}]),"--espeak_data","/espeak-ng-data"]);}catch(err){/* the phonemizer exits after printing; captured ids are what matter */}
+ }catch(loadErr){ ids=null; }
+ if(ids&&ids.length)return ids;
+ /* Fallback: build ids straight from the model's own phoneme_id_map so a
+    phonemizer hiccup never leaves Hindi/Urdu voices dead. BOS/EOS wrap the
+    sequence and unknown characters fall back to a space. */
+ if(cfg&&cfg.phoneme_id_map){
+  var map=cfg.phoneme_id_map;var out=[];var bos=(map["^"]||[1])[0];var eos=(map["$"]||[2])[0];var sp=(map[" "]||[3])[0];
+  out.push(bos);
+  for(var ci=0;ci<text.length;ci++){var ch=text[ci];var ent=map[ch];if(ent&&ent.length){for(var k=0;k<ent.length;k++)out.push(ent[k]);out.push(0);}else{out.push(sp);out.push(0);}}
+  out.push(eos);
+  if(out.length>2)return out;
+ }
+ throw new Error("The text could not be prepared for this voice. Try shorter text, or a different voice.");
+}
+/* Voice-settings finishing stage — runs on the generated PCM of every neural
+   voice before it is encoded, so each slider changes the audio for real:
+   Stability evens out (or opens up) the loudness envelope, Similarity adds or
+   removes vocal presence/clarity, Style adds emphasis and soft saturation.
+   At the ElevenLabs defaults (50 / 75 / 0) the audio passes through untouched. */
+function processVoiceAudio(samples,rate){
+ var stab=state.stability,sim=state.similarity,sty=state.style;
+ if(stab===50&&sim===75&&sty===0)return samples;
+ var n=samples.length;if(!n)return samples;
+ var out=samples; /* in place: a second full-length copy doubled the peak memory of every generation */
+ var sum=0;for(var i=0;i<n;i++)sum+=samples[i]*samples[i];
+ var rms=Math.sqrt(sum/n)||1e-6;
+ var aEnv=1/Math.max(8,Math.round(rate*0.009));
+ var aLp=1-Math.exp(-2*Math.PI*1400/rate);
+ var env=0,lp=0,lp2=0;
+ var dyn=(stab-50)/50;      /* >0 steadier delivery, <0 more variable */
+ var pres=(sim-75)/25;      /* -3..1 presence/clarity amount */
+ var drive=sty/100;
+ for(var j=0;j<n;j++){
+  var s=samples[j];
+  env+=(Math.abs(s)-env)*aEnv;
+  if(dyn!==0){
+   var g=Math.pow(Math.max(env,1e-5)/rms,-dyn*0.9);
+   if(g>3)g=3;else if(g<0.3)g=0.3;
+   s*=g;
+  }
+  if(drive>0){
+   var emph=1+drive*0.5*(Math.min(1.8,env/rms)-0.6);
+   s*=emph;
+   var soft=Math.tanh(1.7*s)/0.9352;
+   s=s*(1-0.35*drive)+soft*(0.35*drive);
+  }
+  lp+=(s-lp)*aLp;
+  if(pres>0){
+   s+=(s-lp)*pres*0.7;
+  }else if(pres<0){
+   lp2+=(lp-lp2)*aLp;
+   var muffle=Math.min(0.92,-pres*0.31);
+   s=s*(1-muffle)+lp2*muffle;
+  }
+  out[j]=s;
+ }
+ var peak=0;for(var k=0;k<n;k++){var av=Math.abs(out[k]);if(av>peak)peak=av;}
+ if(peak>0.98){var sc=0.98/peak;for(var m=0;m<n;m++)out[m]*=sc;}
+ return out;
+}
+async function synthPiper(voice,text,onStatus){
+ var hadSession=!!engines.piper.sessions[voice.id];
+ var entry=await withTimeout(piperSession(voice),300000,"The voice took too long to load — the download may have stalled. Tap Retry to try again.");var e=engines.piper;var cfg=entry.config;
+ progBegin("Generating speech",0);
+ var chunks=splitChunks(text,220);var parts=[];var totalSamples=0;var rate=(cfg.audio&&cfg.audio.sample_rate)||22050;
+ var inf=cfg.inference||{noise_scale:0.667,length_scale:1,noise_w:0.8};
+ for(var i=0;i<chunks.length;i++){progSet("Generating speech", Math.round((i/Math.max(1,chunks.length))*100));
+  var ids=await withTimeout(piperPhonemes(e,cfg.espeak.voice,chunks[i],cfg),60000,"Preparing the text for this voice stalled. Tap Retry to try again.");
+  var ns=(inf.noise_scale||0.667)*(1+(50-state.stability)/50*0.55); /* Stability drives the model's own variation control */
+  var nw=(inf.noise_w||0.8)*(1+state.style/100*0.9); /* Style drives its duration-variation control */
+  var feeds={input:new e.ort.Tensor("int64",ids,[1,ids.length]),input_lengths:new e.ort.Tensor("int64",[ids.length]),scales:new e.ort.Tensor("float32",[ns,inf.length_scale/state.speed,nw])};
+  if(cfg.speaker_id_map&&Object.keys(cfg.speaker_id_map).length)feeds.sid=new e.ort.Tensor("int64",[0]);
+  var out; try{ out=await withTimeout(entry.session.run(feeds),120000,"Generation stalled and was stopped. Tap Retry to try again."); }catch(runErr){ if(runErr&&runErr._timeout){ delete engines.piper.sessions[voice.id]; } throw runErr; } if(!out.output||!out.output.data)throw new Error("No audio was returned for part "+(i+1)+".");
+  var i16=floatToInt16(processVoiceAudio(out.output.data,rate)); parts.push(i16); totalSamples+=i16.length; out.output.data=null; out=null; progSet("Generating speech", Math.round(((i+1)/Math.max(1,chunks.length))*100)); await yieldUI(); }
+ progDone();
+ return encodeWAVParts(parts,totalSamples,rate);
+}
+function varyChunkPCM(pcm,rate,idx){
+ var stab=state.stability,sty=state.style;
+ var a=(50-stab)/50; if(a<0)a=0;
+ var ex=sty/100;
+ var simP=((state.similarity-75)/75)*0.035;
+ if(a===0&&ex===0&&simP===0)return pcm;
+ var seed=((idx+1)*2654435761)>>>0;
+ function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296*2-1;}
+ var r1=rnd(),r2=rnd();
+ var pitch=(1+simP)*(1+a*0.07*r1+ex*0.045*Math.sin(idx*1.7)+ex*0.02*r2);
+ var gain=1+a*0.28*r2+ex*0.12*Math.abs(Math.sin(idx*1.3));
+ var n=pcm.length;var outLen=Math.max(16,Math.round(n/pitch));var out=new Float32Array(outLen);
+ for(var i=0;i<outLen;i++){var pos=i*pitch;var j=Math.floor(pos);var f=pos-j;var s0=pcm[Math.min(n-1,j)];var s1=pcm[Math.min(n-1,j+1)];out[i]=(s0+(s1-s0)*f)*gain;}
+ return out;
+}
+function synthNeural(voice,text,onStatus){ return runSynthExclusive(voice.engine,function(){ return synthNeuralNow(voice,text,onStatus); }); }
+async function synthNeuralNow(voice,text,onStatus){
+ if(voice.engine==="piper")return synthPiper(voice,text,onStatus);
+ var e=engines[voice.engine];
+ if(e.status!=="ready"){ progBegin("Downloading voice",(typeof e.pct==="number")?e.pct:0); await loadEngine(voice.engine); /* loadEngine self-retries with a stall watchdog and always settles — no outer timeout that could kill a healthy retry */ }
+ progBegin("Generating speech",0);
+ var chunks=splitChunks(text,200);var parts=[],totalSamples=0,rate=24000;
+ for(var i=0;i<chunks.length;i++){progSet("Generating speech", Math.round((i/Math.max(1,chunks.length))*100)); var out; try{ out=await withTimeout(e.tts.generate(chunks[i],{voice:voice.id,speed:state.speed}),120000,"Generation stalled and was stopped. Tap Retry to try again."); }catch(genErr){ if(genErr&&genErr._timeout){ /* a wedged WASM session never recovers — drop it so Retry reloads the voice fresh instead of reusing the dead session */ e.status="idle"; e.tts=null; e._promise=null; } throw genErr; } var pcm=out.audio||out.data;if(!pcm||!pcm.length)throw new Error("No audio was returned for part "+(i+1)+".");if(out.sampling_rate)rate=out.sampling_rate; /* convert this chunk to 16-bit and release the Float32 original at once — peak memory stays at one chunk, however long the script is */ var i16=floatToInt16(processVoiceAudio(varyChunkPCM(pcm,rate,i),rate)); parts.push(i16); totalSamples+=i16.length; pcm=null; out=null; progSet("Generating speech", Math.round(((i+1)/Math.max(1,chunks.length))*100)); await yieldUI(); }
+ progDone();
+ return encodeWAVParts(parts,totalSamples,rate);
+}
+/* device fallback — always speaks */
+var synth=window.speechSynthesis||null;
+function sortedVoices(list){ if(HAS_GPU===false){ var wasm=list.filter(function(v){return v.engine!=="big";}); var gpu=list.filter(function(v){return v.engine==="big";}); return wasm.concat(gpu); } return list; }
+function loadDeviceVoices(){if(!synth)return;var list=synth.getVoices()||[];if(!list.length)return;deviceVoices=list.map(function(v,i){var lang=(v.lang||"en").toLowerCase();var g=lang.indexOf("ur")===0?"ur":(lang.indexOf("hi")===0?"hi":(lang.indexOf("en")===0?"en":"other"));return{id:"device-"+i,engine:"device",sysVoice:v,name:v.name,gender:"unknown",lang:g,langLabel:v.lang||"—",desc:"Built-in device voice"+(v.default?" · Default":""),useCase:v.lang||""};});allVoices=sortedVoices(CATALOG.concat(deviceVoices));$("navVoiceCount").textContent=allVoices.length;renderVoices();}
+if(synth){loadDeviceVoices();synth.onvoiceschanged=loadDeviceVoices;}
+function speakDevice(voice,text,onDone){if(!synth){toast("Speech is not supported in this browser.");if(onDone)onDone(new Error("unsupported"));return;}stopAudio();synth.cancel();player.mode="device";player.voice=voice;player.paused=false;showPlayer(voice);setPlayerState("Playing");var estTotal=Math.max(1.2,text.length/13.5/state.speed),estDone=0;setWaveProgress(0);clearInterval(player.timer);player.timer=setInterval(function(){if(!player.paused){estDone+=0.1;setWaveProgress(Math.min(1,estDone/estTotal));}},100);var chunks=splitChunks(text,220),idx=0;function next(){if(idx>=chunks.length){clearInterval(player.timer);setWaveProgress(1);player.mode=null;updatePlayerUI();setPlayerState("Ready");if(onDone)onDone(null);return;}var u=new SpeechSynthesisUtterance(chunks[idx]);if(voice.sysVoice){u.voice=voice.sysVoice;u.lang=voice.sysVoice.lang;}u.rate=state.speed;u.pitch=Math.max(0.5,Math.min(2,1+(state.style/100)*0.4));u.onend=function(){idx++;next();};u.onerror=function(ev){if(ev&&(ev.error==="interrupted"||ev.error==="canceled"))return;idx++;next();};synth.speak(u);}next();updatePlayerUI();}
+/* player */
+var audioEl=$("audioEl");var player={mode:null,voice:null,url:null,paused:false,timer:null};var waveEl=$("wave");
+(function(){var hs=[35,55,80,45,95,60,30,75,100,50,85,40,65,90,35,70,55,100,45,80,30,60,95,50,75,40,85,55,65,35,90,70,45,100,60,30,80,50,95,55];hs.forEach(function(h){var i=document.createElement("i");i.style.height=h+"%";waveEl.appendChild(i);});})();
+function setWaveProgress(f){var b=waveEl.children,n=Math.floor(b.length*f);for(var i=0;i<b.length;i++)b[i].classList.toggle("played",i<n);}
+function showPlayer(v){$("player").classList.add("show");var sv=state.voice||v;$("playerVoice").textContent=sv.name+" · "+sv.langLabel;}
+function setPlayerStatus(s){ var m=/^(Downloading|Preparing|Generating|Playing|Paused|Ready)\b/.exec(s||""); if(m) setPlayerState(m[1],(s||"").slice(m[0].length).replace(/^[ ·—-]+/,"")); }
+function updatePlayerUI(){var playing=!!player.mode&&!player.paused;$("playIcon").style.display=playing?"none":"block";$("pauseIcon").style.display=playing?"block":"none";waveEl.classList.toggle("playing",playing&&player.mode==="audio");}
+function stopAudio(){try{audioEl.pause();}catch(e){}if(player.mode==="audio")player.mode=null;}
+function stopAll(){stopAudio();if(synth)synth.cancel();clearInterval(player.timer);try{setLoadProgress(null);}catch(e){}player.mode=null;player.paused=false;JOB_VOICE=null;setWaveProgress(0);setPlayerState("Ready");updatePlayerUI();clearPreviewState();refreshReadyBadges();}
+function playAudio(url,voice){if(synth)synth.cancel();clearInterval(player.timer);player.mode="audio";player.voice=voice;player.url=url;player.paused=false;showPlayer(voice);audioEl.src=url;audioEl.playbackRate=1;setPlayerState("Playing");var p=audioEl.play();if(p&&p.catch)p.catch(function(err){setPlayerState("Paused");});updatePlayerUI();}
+audioEl.addEventListener("timeupdate",function(){if(audioEl.duration>0)setWaveProgress(audioEl.currentTime/audioEl.duration);});
+audioEl.addEventListener("ended",function(){player.mode=null;player.paused=false;setWaveProgress(1);setPlayerState("Ready");updatePlayerUI();clearPreviewState();refreshReadyBadges();scheduleWarmResume();});
+audioEl.addEventListener("pause",function(){if(player.mode==="audio"){player.paused=true;if(!audioEl.ended)setPlayerState("Paused");updatePlayerUI();}});
+audioEl.addEventListener("play",function(){if(player.mode==="audio"){player.paused=false;setPlayerState("Playing");updatePlayerUI();}});
+$("playPauseBtn").addEventListener("click",function(){if(player.mode==="audio"){if(audioEl.paused)audioEl.play();else audioEl.pause();}else if(player.mode==="device"&&synth){if(player.paused){synth.resume();player.paused=false;setPlayerState("Playing");}else{synth.pause();player.paused=true;setPlayerState("Paused");}updatePlayerUI();}else if(player.url&&player.voice){playAudio(player.url,player.voice);}});
+$("stopBtn").addEventListener("click",stopAll);
+/* preview — generated previews are cached per voice + settings, so a repeat
+   preview starts in milliseconds; a first preview reuses the warm engine */
+var previewId=null;
+var previewCache={};
+function previewTextFor(voice){ var text=sampleFor(voice); var cut=text.search(/[.!?।]\s/); if(cut>15) text=text.slice(0,cut+1); return text; }
+function previewKey(voice){ return voice.engine+":"+voice.id+"|"+state.speed+"/"+state.stability+"/"+state.similarity+"/"+state.style; }
+/* Silently synthesise a voice's preview line ahead of time and cache the
+   audio, so tapping Preview plays it instantly instead of waiting on a
+   download + synthesis. Never touches the UI; a failure just means the tap
+   synthesises live, exactly as before. */
+function precachePreview(voice){ if(!voice||voice.engine==="device") return Promise.resolve(); var ck=previewKey(voice); if(previewCache[ck]) return Promise.resolve(); if(state.generating||PS.state==="Playing"||PS.state==="Generating") return Promise.resolve(); var wasSilent=WARM_SILENT; WARM_SILENT=true; return synthNeural(voice,previewTextFor(voice),null).then(function(blob){ if(!previewCache[ck]) previewCache[ck]=URL.createObjectURL(blob); }).catch(function(){}).then(function(){ WARM_SILENT=wasSilent; refreshReadyBadges(); }); }
+/* Selecting a voice connects its model right away — engine (and, for Piper,
+   the voice session) loads silently in the background, then its preview is
+   pre-made. By the time the user taps Preview or Generate, both are ready. */
+function warmVoiceSoon(v){ if(!v||v.engine==="device"||state.generating||WARM_HALTED) return; WARM_SILENT=true; var p=(v.engine==="piper")?piperSession(v):loadEngine(v.engine); Promise.resolve(p).catch(function(){}).then(function(){ WARM_SILENT=false; refreshReadyBadges(); /* no preview pre-synthesis here: it competed with the user's next tap for the same engine and held extra audio in memory */ }); }
+function clearPreviewState(){previewId=null;document.querySelectorAll(".preview-btn.busy").forEach(function(b){b.classList.remove("busy");});document.querySelectorAll(".preview-btn").forEach(function(b){b.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>';});}
+async function previewVoice(voice,btn){lastAction="preview";haltWarmUp();if(previewId===voice.engine+":"+voice.id){stopAll();scheduleWarmResume();return;}stopAll();hideRetry();JOB_VOICE=voice;previewId=voice.engine+":"+voice.id;if(btn){btn.classList.add("busy");btn.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';}var text=previewTextFor(voice); /* preview speaks the first sentence only — short text, fast start */ var ck=previewKey(voice);try{if(voice.engine==="device"){speakDevice(voice,text,function(){clearPreviewState();});}else if(previewCache[ck]){showPlayer(voice);playAudio(previewCache[ck],voice);}else{showPlayer(voice);setPlayerState("Preparing");var blob=await synthNeural(voice,text,setPlayerStatus);var u=URL.createObjectURL(blob);previewCache[ck]=u;var _pk=Object.keys(previewCache);while(_pk.length>3){var _old=_pk.shift();if(_old!==ck){try{URL.revokeObjectURL(previewCache[_old]);}catch(_re2){} delete previewCache[_old];}}playAudio(u,voice);}}catch(err){progFail();setPlayerState("Ready");showRetry(voice,"Preview failed","This voice could not prepare on your device. "+err.message+" Tap Retry, or use a voice that works on this device.");notify("Preview failed","This voice could not prepare on your device. Details are shown under the player — tap Retry, or switch to another voice.","err");clearPreviewState();scheduleWarmResume();}}
+/* generate + history */
+$("generateBtn").addEventListener("click",async function(){lastAction="gen";haltWarmUp();if(state.generating)return;var text=textEl.value.trim();if(!text){toast("Type some text first, then press Generate.");textEl.focus();scheduleWarmResume();return;}if(text.length>CHAR_LIMIT){var ln2=$("limitNotice");if(ln2){ln2.classList.add("show");ln2.scrollIntoView({block:"nearest",behavior:"smooth"});}notify("Text is too long","10,000 character limit reached — please generate the rest as a second part.","err");textEl.focus();scheduleWarmResume();return;}var voice=state.voice;if(!voice){voice=allVoices.filter(function(v){return v.engine==="small2"&&v.id==="Bruno";})[0]||allVoices.filter(function(v){return v.engine==="small";})[0]||allVoices[0];selectVoice(voice,true);toast("Selected "+voice.name);}state.generating=true;saveDraft();var btn=$("generateBtn");btn.disabled=true;setGenBtn("Preparing voice…");stopAll();hideRetry();JOB_VOICE=voice;showPlayer(voice);setPlayerState("Preparing");progBegin("Preparing voice",null);if(IS_MOBILE)setTimeout(function(){var pl=$("player");if(pl&&pl.scrollIntoView)pl.scrollIntoView({block:"nearest",behavior:"smooth"});},80);await yieldUI(); /* the spinner + progress bar PAINT before any model work starts — the tap always gets a visible answer first */ try{if(voice.engine==="device"){addHistory({text:text,voice:voice,url:null,time:new Date()});speakDevice(voice,text,null);toast("Speaking with "+voice.name);}else{var blob=await synthNeural(voice,text,setPlayerStatus);var url=URL.createObjectURL(blob);var dl=$("downloadBtn");dl.href=url;dl.download="elevenvoices-"+voice.name.toLowerCase().replace(/[^a-z0-9]+/g,"-")+".wav";dl.style.display="inline-flex";addHistory({text:text,voice:voice,url:url,time:new Date()});playAudio(url,voice);toast("Generated with "+voice.name+" — free for commercial use");}}catch(err){progFail();setPlayerState("Ready");showRetry(voice,"Generation failed","This voice could not generate on your device. "+err.message+" Tap Retry, or switch to a voice that works on this device.");notify("Generation failed","This voice could not generate on your device. Details are shown under the player — tap Retry, or switch to another voice.","err");}finally{ /* the latch ALWAYS releases — a stalled, failed or interrupted job can never leave this button dead */ state.generating=false;btn.disabled=false;setGenBtn(null);scheduleWarmResume();} });
+function addHistory(en){state.history.unshift(en);renderHistory();}
+function renderHistory(){var list=$("historyList");$("navHistCount").textContent=state.history.length;$("noHistory").style.display=state.history.length?"none":"block";list.innerHTML="";state.history.forEach(function(h){var item=document.createElement("div");item.className="history-item";var face=document.createElement("div");face.className="voice-face "+faceClass(h.voice.name);face.style.width="40px";face.style.height="40px";face.style.fontSize="13px";face.textContent=h.voice.name.charAt(0);var mid=document.createElement("div");mid.className="htext";var p=document.createElement("p");p.textContent=h.text;var meta=document.createElement("div");meta.className="hmeta";meta.textContent=h.voice.name+" · "+h.voice.langLabel+" · "+h.time.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});mid.appendChild(p);mid.appendChild(meta);var btn=document.createElement("button");btn.className="replay-btn";btn.setAttribute("aria-label","Play again");btn.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>';btn.addEventListener("click",function(){stopAll();if(h.url)playAudio(h.url,h.voice);else speakDevice(h.voice,h.text,null);showView("studio");});item.appendChild(face);item.appendChild(mid);item.appendChild(btn);if(h.url){var dl=document.createElement("a");dl.className="dl-btn";dl.href=h.url;dl.download="elevenvoices-"+h.voice.name.toLowerCase().replace(/[^a-z0-9]+/g,"-")+".wav";dl.textContent="WAV";item.appendChild(dl);}list.appendChild(item);});}
+/* selection + lists */
+function selectVoice(v,silent){state.voice=v;saveDraft();updateSelPanel();if($("player").classList.contains("show"))$("playerVoice").textContent=v.name+" · "+v.langLabel;document.querySelectorAll(".voice-row").forEach(function(c){var isSel=state.voice&&c.getAttribute("data-engine")===v.engine&&c.getAttribute("data-id")===v.id;c.classList.toggle("selected",!!isSel);var ub=c.querySelector(".use-btn");if(ub)ub.textContent=isSel?"Selected":"Use voice";});if(!silent){toast(v.name+" selected");warmVoiceSoon(v);}}
+function updateSelPanel(){var v=state.voice;if(!v){$("selName").textContent="No voice selected";$("selDesc").textContent="Pick a voice to start generating.";$("selMeta").textContent="";$("selFace").textContent="?";return;}$("selName").textContent=v.name;$("selDesc").textContent=v.desc;$("selMeta").textContent=v.langLabel+(v.gender!=="unknown"?" · "+cap(v.gender):"")+" · Free for commercial use";var f=$("selFace");f.className="voice-face "+faceClass(v.name);f.textContent=v.name.charAt(0);}
+function voiceRow(v){var isSel=state.voice&&state.voice.engine===v.engine&&state.voice.id===v.id;var row=document.createElement("div");row.className="voice-row"+(isSel?" selected":"");row.setAttribute("data-engine",v.engine);row.setAttribute("data-id",v.id);var face=document.createElement("div");face.className="voice-face "+faceClass(v.name);face.textContent=v.name.charAt(0);var main=document.createElement("div");main.className="vr-main";var nm=document.createElement("div");nm.className="vr-name";nm.textContent=v.name;var ds=document.createElement("div");ds.className="vr-desc";ds.textContent=v.desc;var tags=document.createElement("div");tags.className="vr-tags";[v.langLabel,v.gender!=="unknown"?cap(v.gender):null,v.useCase||null,"Commercial use: Yes"].forEach(function(t){if(!t)return;var s=document.createElement("span");s.className="tag";s.textContent=t;tags.appendChild(s);});if(v.engine==="big"&&HAS_GPU===false){var gt=document.createElement("span");gt.className="tag gpu-tag";gt.textContent="Desktop / GPU recommended";tags.appendChild(gt);}main.appendChild(nm);main.appendChild(ds);main.appendChild(tags);var actions=document.createElement("div");actions.className="vr-actions";var pb=document.createElement("button");pb.className="preview-btn";pb.setAttribute("aria-label","Preview "+v.name);pb.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>';pb.addEventListener("click",function(){previewVoice(v,pb);});var ub=document.createElement("button");ub.className="use-btn";ub.textContent=isSel?"Selected":"Use voice";ub.addEventListener("click",function(){selectVoice(v);showView("studio");});var st=document.createElement("span");st.className="vr-state";st.setAttribute("aria-live","off");actions.appendChild(pb);actions.appendChild(st);actions.appendChild(ub);row.appendChild(face);row.appendChild(main);row.appendChild(actions);return row;}
+/* One status per card, driven by the same state machine as the player:
+   the live job state for the voice being worked on, "Ready" once its engine
+   is prepared (warmed or loaded — models stay cached by the browser, so a
+   prepared voice never downloads again), otherwise nothing. */
+function refreshReadyBadges(){ document.querySelectorAll(".voice-row").forEach(function(row){ var st=row.querySelector(".vr-state"); if(!st) return; var eng=row.getAttribute("data-engine"); var id=row.getAttribute("data-id"); var e=engines[eng]; var isJob=JOB_VOICE&&eng===JOB_VOICE.engine&&id===JOB_VOICE.id; if(isJob&&PS.state!=="Ready"){ st.textContent=PS.state; st.classList.remove("ready"); } else if(eng==="piper"&&e&&e.sessions&&e.sessions[id]){ st.textContent="Ready"; st.classList.add("ready"); } else if(e&&e.status==="ready"&&eng!=="piper"){ st.textContent="Ready"; st.classList.add("ready"); } else if(e&&e.status==="loading"){ st.textContent="Downloading · "+Math.max(0,Math.min(99,Math.round(e.pct||0)))+"%"; st.classList.remove("ready"); } else { st.textContent=""; st.classList.remove("ready"); } }); }
+function renderVoices(){var list=$("voiceList");list.innerHTML="";var q=state.search.trim().toLowerCase();var shown=0;allVoices.forEach(function(v){if(state.filterLang==="other"){if(v.lang==="en"||v.lang==="hi"||v.lang==="ur")return;}else if(state.filterLang!=="all"&&v.lang!==state.filterLang)return;if(state.filterGender!=="all"&&v.gender!==state.filterGender)return;if(q&&(v.name+" "+v.desc+" "+v.langLabel).toLowerCase().indexOf(q)===-1)return;shown++;list.appendChild(voiceRow(v));});$("noVoices").style.display=shown?"none":"block";$("navVoiceCount").textContent=allVoices.length;refreshReadyBadges();}
+document.querySelectorAll("#langFilters .chip").forEach(function(chip){chip.addEventListener("click",function(){if(chip.hasAttribute("data-lang")){document.querySelectorAll('#langFilters .chip[data-lang]').forEach(function(c){c.classList.remove("on");});chip.classList.add("on");state.filterLang=chip.getAttribute("data-lang");}else{document.querySelectorAll('#langFilters .chip[data-gender]').forEach(function(c){c.classList.remove("on");});chip.classList.add("on");state.filterGender=chip.getAttribute("data-gender");}renderVoices();});});
+$("voiceSearch").addEventListener("input",function(){state.search=this.value;renderVoices();});
+/* init: default voice is ALWAYS Bruno Compact (Kitten Compact, male, English US) — never Bella, never a GPU-only voice */
+var defV=allVoices.filter(function(v){return v.engine==="small2"&&v.id==="Bruno";})[0]||allVoices.filter(function(v){return v.engine==="small";})[0]||allVoices[0];
+if(defV)selectVoice(defV,true);
+/* Restore the draft saved by saveDraft(): if the tab was reloaded
+   mid-generation (mobile Safari memory kill) the user's script and
+   voice come back instead of the cleared page they reported. With no
+   saved draft, Bruno Compact and the welcome text stay as they are. */
+try{ var _dj=JSON.parse(sessionStorage.getItem(DRAFT_KEY)||"null"); if(_dj){ if(_dj.t&&_dj.t!==textEl.value){ textEl.value=_dj.t; refreshEditor(); } if(_dj.v){ var _vp=String(_dj.v).split(":"); var _vv=allVoices.filter(function(x){return x.engine===_vp[0]&&x.id===_vp[1];})[0]; if(_vv&&(!state.voice||_vv!==state.voice)) selectVoice(_vv,true); } } }catch(e){}
+renderVoices();renderHistory();updateSelPanel();if(synth)loadDeviceVoices();
+/* Probe GPU in background: if none, reorder so WASM voices come first and tag GPU voices */
+detectGPU().then(function(has){ if(has===false){ allVoices=sortedVoices(allVoices); renderVoices(); updateSelPanel(); } });
+/* Background warm-up is deliberately tiny: ONLY the default voice's
+   engine (Bruno Compact) warms up, silently, so Generate on the default
+   voice starts instantly. Nothing else downloads or synthesises in the
+   background — the previous warm-everything queue (4 engines, 27 Piper
+   sessions, 79 pre-made previews) competed with the user's generation
+   and held so much in memory that iPhone Safari killed the tab
+   mid-generation. Every other voice loads on tap, once: all model files
+   go through the persistent Cache API / IndexedDB store at the top of
+   this script, so a second visit — or a second tap — is served from the
+   device with no network download at all. Loads still show real byte
+   progress with stall detection and automatic retries. */
+var WARM_STEPS=null;
+function buildWarmQueue(){ /* ONLY the default voice's engine (Bruno Compact — the smallest, fastest Kitten build) warms up. The old queue loaded all four engines, all 27 Piper sessions and pre-synthesised all 79 previews in the background: that flood starved the user's own generation of CPU and network, and holding every model + session in memory at once is what made iPhone Safari kill and reload the tab mid-generation, wiping the editor. Every other voice now loads on tap, once, into the persistent cache. */ return ["small2"]; }
+function warmStep(){ if(!WARM_STEPS||!WARM_STEPS.length){ refreshReadyBadges(); return; } if(WARM_HALTED){ return; } /* halted by a user job — scheduleWarmResume() restarts the queue */ if(state.generating||PS.state==="Playing"||PS.state==="Generating"){ setTimeout(warmStep,1200); return; } if(IS_MOBILE&&$("view-library")&&$("view-library").classList.contains("active")){ setTimeout(warmStep,800); return; } var step=WARM_STEPS.shift(); WARM_SILENT=true; var p; if(step.indexOf("session:")===0){ var v=CATALOG.filter(function(x){return x.id===step.slice(8);})[0]; p=v?piperSession(v):Promise.resolve(); } else if(step.indexOf("preview:")===0){ var pp=step.split(":"); var pv=CATALOG.filter(function(x){return x.engine===pp[1]&&x.id===pp[2];})[0]; p=pv?precachePreview(pv):Promise.resolve(); } else { p=loadEngine(step); } Promise.resolve(p).catch(function(){ /* a failed warm-up stays silent; a real tap retries with full UI and an honest error */ }).then(function(){ WARM_SILENT=false; refreshReadyBadges(); setTimeout(warmStep,120); }); }
+function startWarmUp(){ if(WARM_STEPS) return; WARM_STEPS=buildWarmQueue(); /* only the default voice's engine — see buildWarmQueue */ setTimeout(warmStep,60); }
+if(document.readyState==="loading"){ document.addEventListener("DOMContentLoaded",startWarmUp); } else { startWarmUp(); }
+</script>
+</body>
+</html>
